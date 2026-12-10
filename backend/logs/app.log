@@ -231,3 +231,87 @@ INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟�
 INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-01-11 17:18:03
 INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
 INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-01-11 17:23:03 CST)" executed successfully
+INFO:     apscheduler.scheduler:Scheduler started
+INFO:     app.scheduler.scheduler:✅ 定时任务调度器已启动
+INFO:     apscheduler.scheduler:Added job "每日定时任务" to job store "default"
+INFO:     apscheduler.scheduler:Added job "间隔任务（每5分钟）" to job store "default"
+INFO:     apscheduler.scheduler:Added job "每周任务（周一9点）" to job store "default"
+INFO:     app.scheduler.scheduler:✅ 已注册 3 个定时任务
+INFO:     app.scheduler.scheduler:  - interval_task: 间隔任务（每5分钟） (下次执行: 2026-12-10 10:44:28.276020+08:00)
+INFO:     app.scheduler.scheduler:  - daily_task: 每日定时任务 (下次执行: 2026-12-11 02:00:00+08:00)
+INFO:     app.scheduler.scheduler:  - weekly_task: 每周任务（周一9点） (下次执行: 2026-12-14 09:00:00+08:00)
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 10:49:28 CST)" (scheduled at 2026-12-10 10:44:28.276020+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 10:44:28
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 10:49:28 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 10:54:28 CST)" (scheduled at 2026-12-10 10:49:28.276020+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 10:49:28
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 10:54:28 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 10:59:28 CST)" (scheduled at 2026-12-10 10:54:28.276020+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 10:54:28
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 10:59:28 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:04:28 CST)" (scheduled at 2026-12-10 10:59:28.276020+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 10:59:28
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:04:28 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:09:28 CST)" (scheduled at 2026-12-10 11:04:28.276020+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:04:28
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:09:28 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:14:28 CST)" (scheduled at 2026-12-10 11:09:28.276020+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:09:28
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:14:28 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:19:28 CST)" (scheduled at 2026-12-10 11:14:28.276020+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:14:28
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:19:28 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:24:28 CST)" (scheduled at 2026-12-10 11:19:28.276020+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:19:28
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:24:28 CST)" executed successfully
+INFO:     apscheduler.scheduler:Scheduler started
+INFO:     app.scheduler.scheduler:✅ 定时任务调度器已启动
+INFO:     apscheduler.scheduler:Added job "每日定时任务" to job store "default"
+INFO:     apscheduler.scheduler:Added job "间隔任务（每5分钟）" to job store "default"
+INFO:     apscheduler.scheduler:Added job "每周任务（周一9点）" to job store "default"
+INFO:     app.scheduler.scheduler:✅ 已注册 3 个定时任务
+INFO:     app.scheduler.scheduler:  - interval_task: 间隔任务（每5分钟） (下次执行: 2026-12-10 11:25:15.354346+08:00)
+INFO:     app.scheduler.scheduler:  - daily_task: 每日定时任务 (下次执行: 2026-12-11 02:00:00+08:00)
+INFO:     app.scheduler.scheduler:  - weekly_task: 每周任务（周一9点） (下次执行: 2026-12-14 09:00:00+08:00)
+WARNING:     passlib.handlers.bcrypt:(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "E:\finance_worktree\repos\api\backend\.venv\Lib\site-packages\passlib\handlers\bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:30:15 CST)" (scheduled at 2026-12-10 11:25:15.354346+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:25:15
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:30:15 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:35:15 CST)" (scheduled at 2026-12-10 11:30:15.354346+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:30:15
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:35:15 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:40:15 CST)" (scheduled at 2026-12-10 11:35:15.354346+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:35:15
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:40:15 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:45:15 CST)" (scheduled at 2026-12-10 11:40:15.354346+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:40:15
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:45:15 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:50:15 CST)" (scheduled at 2026-12-10 11:45:15.354346+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:45:15
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:50:15 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:55:15 CST)" (scheduled at 2026-12-10 11:50:15.354346+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:50:15
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 11:55:15 CST)" executed successfully
+INFO:     apscheduler.executors.default:Running job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 12:00:15 CST)" (scheduled at 2026-12-10 11:55:15.354346+08:00)
+INFO:     app.scheduler.jobs.example_job:🔄 执行间隔任务 - 2026-12-10 11:55:15
+INFO:     app.scheduler.jobs.example_job:✅ 间隔任务执行完成
+INFO:     apscheduler.executors.default:Job "间隔任务（每5分钟） (trigger: interval[0:05:00], next run at: 2026-12-10 12:00:15 CST)" executed successfully
