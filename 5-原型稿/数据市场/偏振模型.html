@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>偏振模型 - 交易决策系统</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #262626;
+            border-left: 4px solid #1890ff;
+            padding-left: 12px;
+        }
+
+        /* 偏振对象选择区 */
+        .polarization-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .etf-selector-card {
+            background: linear-gradient(135deg, #e6f7ff 0%, #bae7ff 100%);
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px solid #91d5ff;
+        }
+
+        .etf-selector-card.active {
+            background: linear-gradient(135deg, #fff7e6 0%, #ffe7ba 100%);
+            border-color: #ffd591;
+        }
+
+        .etf-selector-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .etf-select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #d9d9d9;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .etf-select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .etf-info {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .etf-info-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .etf-info-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .etf-info-label {
+            color: #666;
+        }
+
+        .etf-info-value {
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .etf-info-value.positive {
+            color: #f5222d;
+        }
+
+        .etf-info-value.negative {
+            color: #52c41a;
+        }
+
+        .etf-info-separator {
+            color: #d9d9d9;
+            margin: 0 4px;
+        }
+
+        /* 偏差数据展示区 */
+        .deviation-display {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .deviation-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .deviation-summary-card {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #e8e8e8;
+        }
+
+        .deviation-summary-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .deviation-summary-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1890ff;
+        }
+
+        .deviation-summary-value.high {
+            color: #f5222d;
+        }
+
+        .deviation-summary-value.low {
+            color: #52c41a;
+        }
+
+        /* 时间范围选择器 */
+        .time-range-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .time-range-btn {
+            padding: 8px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-range-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .time-range-btn.active {
+            background: #1890ff;
+            border-color: #1890ff;
+            color: white;
+        }
+
+        /* 偏振度概览区 */
+        .polarization-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .polar-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .polar-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .polar-card.high {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .polar-card.low {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .polar-card.moderate {
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+        }
+
+        .polar-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .polar-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .polar-status {
+            font-size: 14px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .polar-status.high {
+            background: #fff2e8;
+            color: #d46b08;
+        }
+
+        .polar-status.low {
+            background: #e6f7ff;
+            color: #0958d9;
+        }
+
+        .polar-status.moderate {
+            background: #f6ffed;
+            color: #389e0d;
+        }
+
+        .polar-meta {
+            font-size: 12px;
+            color: #666;
+            margin-top: 12px;
+        }
+
+        /* 资金篮模型 */
+        .fund-basket {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .basket-item {
+            background: #fafafa;
+            border: 2px solid #e8e8e8;
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .basket-item:hover {
+            border-color: #1890ff;
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+        }
+
+        .basket-name {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #262626;
+        }
+
+        .basket-multiplier {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1890ff;
+            margin-bottom: 2px;
+        }
+
+        .basket-amount {
+            font-size: 11px;
+            color: #666;
+        }
+
+        /* 操作资金计算 */
+        .operation-calc {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .calc-card {
+            background: #fafafa;
+            border-radius: 6px;
+            padding: 10px;
+            border: 1px solid #e8e8e8;
+        }
+
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            gap: 8px;
+        }
+
+        .calc-label {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .calc-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .calc-card.highlight .calc-value {
+            color: #1890ff;
+            font-size: 16px;
+        }
+
+        .calc-input {
+            width: 100%;
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: right;
+            color: #262626;
+        }
+
+        .calc-input:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .calc-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .calc-unit {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 收益预期表格 */
+        .revenue-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .revenue-table th,
+        .revenue-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #e8e8e8;
+        }
+
+        .revenue-table th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .revenue-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .revenue-table .highlight {
+            background: #e6f7ff;
+            font-weight: 600;
+        }
+
+        /* 偏差分析图表 */
+        .chart-container {
+            height: 400px;
+            margin-bottom: 16px;
+        }
+
+        .chart-container.small {
+            height: 300px;
+        }
+
+        /* 特殊情况处理 */
+        #specialCases {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .special-case {
+            background: #fff7e6;
+            border: 1px solid #ffd591;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 0;
+        }
+
+        .special-case.warning {
+            background: #fff1f0;
+            border-color: #ffccc7;
+        }
+
+        .special-case-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #d46b08;
+        }
+
+        .special-case.warning .special-case-title {
+            color: #cf1322;
+        }
+
+        .special-case-content {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #1890ff;
+            color: white;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #40a9ff;
+        }
+
+        /* 中部布局 */
+        .middle-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* 底部详情区 */
+        .detail-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1400px) {
+            .detail-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .middle-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .deviation-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .time-range-selector {
+                justify-content: center;
+            }
+            
+            .time-range-btn {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+            
+            .fund-basket {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+            
+            .basket-item {
+                padding: 6px;
+            }
+            
+            .basket-name {
+                font-size: 11px;
+            }
+            
+            .basket-multiplier {
+                font-size: 16px;
+            }
+            
+            .basket-amount {
+                font-size: 10px;
+            }
+            
+            .operation-calc {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+            
+            .calc-card {
+                padding: 8px;
+            }
+            
+            .calc-label {
+                font-size: 11px;
+            }
+            
+            .calc-value {
+                font-size: 12px;
+            }
+            
+            .calc-card.highlight .calc-value {
+                font-size: 14px;
+            }
+            
+            #specialCases {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .special-case {
+                padding: 12px;
+            }
+            
+            .special-case-title {
+                font-size: 14px;
+            }
+            
+            .special-case-content {
+                font-size: 12px;
+            }
+            
+            .action-btn {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="header">
+            <h1>🔮 偏振模型 - 交易决策系统</h1>
+            <p>偏振度分析 · 资金配置 · 收益预期 · 风险控制</p>
+        </div>
+
+        <!-- 核心功能：偏振对象选择 -->
+        <div class="section">
+            <div class="section-title">偏振对象选择 (Polarization Object Selection)</div>
+            <div class="polarization-selector">
+                <!-- ETF 1 选择器 -->
+                <div class="etf-selector-card" id="etf1Card">
+                    <div class="etf-selector-label">📊 ETF 1 (基准)</div>
+                    <select class="etf-select" id="etf1Select">
+                        <option value="">请选择ETF</option>
+                        <option value="510300">沪深300ETF (510300)</option>
+                        <option value="510500">中证500ETF (510500)</option>
+                        <option value="159915">创业板ETF (159915)</option>
+                        <option value="588000">科创50ETF (588000)</option>
+                        <option value="510050">上证50ETF (510050)</option>
+                        <option value="159949">创业板50ETF (159949)</option>
+                    </select>
+                    <div class="etf-info" id="etf1Info" style="display: none;">
+                        <div class="etf-info-row">
+                            <div class="etf-info-item">
+                                <span class="etf-info-label">涨跌幅</span>
+                                <span class="etf-info-value" id="etf1Change">--</span>
+                            </div>
+                            <span class="etf-info-separator">|</span>
+                            <div class="etf-info-item">
+                                <span class="etf-info-label">成交量</span>
+                                <span class="etf-info-value" id="etf1Volume">--</span>
+                            </div>
+                            <span class="etf-info-separator">|</span>
+                            <div class="etf-info-item">
+                                <span class="etf-info-label">价格</span>
+                                <span class="etf-info-value" id="etf1Price">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ETF 2 选择器 -->
+                <div class="etf-selector-card" id="etf2Card">
+                    <div class="etf-selector-label">📈 ETF 2 (对比)</div>
+                    <select class="etf-select" id="etf2Select">
+                        <option value="">请选择ETF</option>
+                        <option value="510300">沪深300ETF (510300)</option>
+                        <option value="510500">中证500ETF (510500)</option>
+                        <option value="159915">创业板ETF (159915)</option>
+                        <option value="588000">科创50ETF (588000)</option>
+                        <option value="510050">上证50ETF (510050)</option>
+                        <option value="159949">创业板50ETF (159949)</option>
+                    </select>
+                    <div class="etf-info" id="etf2Info" style="display: none;">
+                        <div class="etf-info-row">
+                            <div class="etf-info-item">
+                                <span class="etf-info-label">涨跌幅</span>
+                                <span class="etf-info-value" id="etf2Change">--</span>
+                            </div>
+                            <span class="etf-info-separator">|</span>
+                            <div class="etf-info-item">
+                                <span class="etf-info-label">成交量</span>
+                                <span class="etf-info-value" id="etf2Volume">--</span>
+                            </div>
+                            <span class="etf-info-separator">|</span>
+                            <div class="etf-info-item">
+                                <span class="etf-info-label">价格</span>
+                                <span class="etf-info-value" id="etf2Price">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 偏差数据展示 -->
+            <div class="deviation-display" id="deviationDisplay" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <div class="section-title" style="font-size: 16px; margin-bottom: 0;">每日偏差数据 (Daily Deviation Data)</div>
+                </div>
+                
+                <!-- 时间范围选择器 -->
+                <div class="time-range-selector">
+                    <button class="time-range-btn active" data-range="7">近1周</button>
+                    <button class="time-range-btn" data-range="30">近1月</button>
+                    <button class="time-range-btn" data-range="90">近3月</button>
+                    <button class="time-range-btn" data-range="180">近6月</button>
+                    <button class="time-range-btn" data-range="365">近1年</button>
+                    <button class="time-range-btn" data-range="1095">近3年</button>
+                </div>
+                
+                <!-- 偏差摘要 -->
+                <div class="deviation-summary">
+                    <div class="deviation-summary-card">
+                        <div class="deviation-summary-label">今日偏差</div>
+                        <div class="deviation-summary-value" id="todayDeviation">--</div>
+                    </div>
+                    <div class="deviation-summary-card">
+                        <div class="deviation-summary-label">周平均偏差</div>
+                        <div class="deviation-summary-value" id="weekAvgDeviation">--</div>
+                    </div>
+                    <div class="deviation-summary-card">
+                        <div class="deviation-summary-label">月平均偏差</div>
+                        <div class="deviation-summary-value" id="monthAvgDeviation">--</div>
+                    </div>
+                    <div class="deviation-summary-card">
+                        <div class="deviation-summary-label">年平均偏差</div>
+                        <div class="deviation-summary-value" id="yearAvgDeviation">--</div>
+                    </div>
+                </div>
+
+                <!-- 偏差趋势图表 -->
+                <div class="chart-container" id="dailyDeviationChart" style="height: 350px;"></div>
+            </div>
+        </div>
+
+        <!-- 一、偏振度概览区 -->
+        <div class="section">
+            <div class="section-title">偏振度概览 (Polarization Overview)</div>
+            <div style="font-size: 12px; color: #999; margin-bottom: 16px; line-height: 1.6; padding: 12px; background: #fafafa; border-radius: 4px;">
+                <strong>计算依据：</strong>基于选中的两个ETF，计算近3年（约750个交易日）的平均偏振度作为"中度偏振"基准值。当前偏振度与基准值比较：低于基准值15%为低偏振，高于基准值15%为高偏振，其余为中等偏振。偏振度 = ETF1价格 / ETF2价格。
+            </div>
+            <div class="polarization-overview" id="polarizationOverview">
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #999; font-size: 14px;">
+                    请先选择两个ETF以查看偏振度概览
+                </div>
+            </div>
+        </div>
+
+        <!-- 二、资金篮模型 -->
+        <div class="section">
+            <div class="section-title">资金篮模型 (Fund Basket Model)</div>
+            <div class="fund-basket" id="fundBasket">
+                <!-- 资金篮项目将通过JS动态生成 -->
+            </div>
+            <div style="margin-top: 20px; padding: 16px; background: #f0f2f5; border-radius: 8px;">
+                <div style="font-size: 14px; color: #666; line-height: 1.8;">
+                    <strong>模型说明：</strong>资金篮采用 4+1+4+1+n = 10+n 结构，其中创业*4、上证*4、深指*1、现金*1，加仓*n为动态调整部分。
+                </div>
+            </div>
+        </div>
+
+        <!-- 三、操作资金计算 -->
+        <div class="section">
+            <div class="section-title">操作资金计算 (Operation Capital Calculation)</div>
+            <div class="operation-calc" id="operationCalc">
+                <!-- 计算卡片将通过JS动态生成 -->
+            </div>
+        </div>
+
+        <!-- 四、收益预期 -->
+        <div class="middle-section">
+            <!-- 左侧：最低期望收益 -->
+            <div class="section">
+                <div class="section-title">最低期望收益 (Minimum Expected Return)</div>
+                <div style="font-size: 12px; color: #666; margin-bottom: 12px;">
+                    平均期望操作收益 0.5%，月天21，年天250
+                </div>
+                <table class="revenue-table">
+                    <thead>
+                        <tr>
+                            <th>操作</th>
+                            <th>日收益</th>
+                            <th>周收益</th>
+                            <th>月收益</th>
+                            <th>年收益</th>
+                        </tr>
+                    </thead>
+                    <tbody id="minRevenueTable">
+                        <!-- 表格内容将通过JS动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 右侧：最高期望收益 -->
+            <div class="section">
+                <div class="section-title">最高期望收益 (Maximum Expected Return)</div>
+                <div style="font-size: 12px; color: #666; margin-bottom: 12px;">
+                    平均期望操作收益 1%，月天21，年天250
+                </div>
+                <table class="revenue-table">
+                    <thead>
+                        <tr>
+                            <th>操作</th>
+                            <th>日收益</th>
+                            <th>周收益</th>
+                            <th>月收益</th>
+                            <th>年收益</th>
+                        </tr>
+                    </thead>
+                    <tbody id="maxRevenueTable">
+                        <!-- 表格内容将通过JS动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 五、偏差分析 -->
+        <div class="section">
+            <div class="section-title">偏差分析 (Deviation Analysis)</div>
+            <div class="chart-container" id="deviationChart"></div>
+            <div style="margin-top: 20px;">
+                <div class="section-title" style="font-size: 14px; border-left: 3px solid #52c41a;">年平均偏差</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 16px;">
+                    <div style="background: #fafafa; padding: 16px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">24年平均偏差</div>
+                        <div style="font-size: 24px; font-weight: 700; color: #1890ff;">0.99</div>
+                    </div>
+                    <div style="background: #fafafa; padding: 16px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">当前偏差</div>
+                        <div style="font-size: 24px; font-weight: 700; color: #52c41a;" id="currentDeviation">0.85</div>
+                    </div>
+                    <div style="background: #fafafa; padding: 16px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">偏差状态</div>
+                        <div style="font-size: 24px; font-weight: 700; color: #52c41a;" id="deviationStatus">正常</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 六、特殊情况处理 -->
+        <div class="detail-section">
+            <!-- 左侧：特殊情况 -->
+            <div class="section">
+                <div class="section-title">特殊情况处理 (Special Case Handling)</div>
+                <div id="specialCases">
+                    <!-- 特殊情况卡片将通过JS动态生成 -->
+                </div>
+            </div>
+
+            <!-- 右侧：偏振度趋势 -->
+            <div class="section">
+                <div class="section-title">偏振度趋势 (Polarization Trend)</div>
+                <div class="chart-container small" id="polarizationTrend"></div>
+                <div style="margin-top: 20px;">
+                    <div class="section-title" style="font-size: 14px; border-left: 3px solid #722ed1;">实时监控</div>
+                    <div style="background: #fafafa; padding: 16px; border-radius: 8px; margin-top: 12px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span style="color: #666;">市场偏振度</span>
+                            <span style="font-weight: 600;" id="marketPolarization">中等</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span style="color: #666;">操作建议</span>
+                            <span style="font-weight: 600; color: #1890ff;" id="operationAdvice">正常操作</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #666;">风险等级</span>
+                            <span style="font-weight: 600; color: #52c41a;" id="riskLevel">低风险</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ETF数据
+        const etfData = {
+            '510300': { name: '沪深300ETF', code: '510300', price: 4.25, change: 0.85, changePercent: 0.20, volume: '12.5亿' },
+            '510500': { name: '中证500ETF', code: '510500', price: 6.58, change: -0.12, changePercent: -0.18, volume: '8.3亿' },
+            '159915': { name: '创业板ETF', code: '159915', price: 2.15, change: 0.35, changePercent: 1.65, volume: '15.2亿' },
+            '588000': { name: '科创50ETF', code: '588000', price: 1.08, change: 0.05, changePercent: 0.46, volume: '6.8亿' },
+            '510050': { name: '上证50ETF', code: '510050', price: 2.85, change: -0.08, changePercent: -0.28, volume: '9.5亿' },
+            '159949': { name: '创业板50ETF', code: '159949', price: 1.25, change: 0.18, changePercent: 1.46, volume: '11.3亿' }
+        };
+
+        // 当前选中的ETF
+        let selectedETF1 = null;
+        let selectedETF2 = null;
+        let currentTimeRange = 7; // 默认近1周
+
+        // ETF选择器事件
+        document.getElementById('etf1Select').addEventListener('change', function(e) {
+            const code = e.target.value;
+            if (code) {
+                selectedETF1 = code;
+                updateETFInfo(1, code);
+                checkAndUpdateDeviation();
+            } else {
+                selectedETF1 = null;
+                document.getElementById('etf1Info').style.display = 'none';
+                document.getElementById('etf1Card').classList.remove('active');
+                hideDeviationDisplay();
+            }
+        });
+
+        document.getElementById('etf2Select').addEventListener('change', function(e) {
+            const code = e.target.value;
+            if (code) {
+                selectedETF2 = code;
+                updateETFInfo(2, code);
+                checkAndUpdateDeviation();
+            } else {
+                selectedETF2 = null;
+                document.getElementById('etf2Info').style.display = 'none';
+                document.getElementById('etf2Card').classList.remove('active');
+                hideDeviationDisplay();
+            }
+        });
+
+        // 更新ETF信息
+        function updateETFInfo(etfNum, code) {
+            const etf = etfData[code];
+            if (!etf) return;
+
+            const infoDiv = document.getElementById(`etf${etfNum}Info`);
+            const priceEl = document.getElementById(`etf${etfNum}Price`);
+            const changeEl = document.getElementById(`etf${etfNum}Change`);
+            const volumeEl = document.getElementById(`etf${etfNum}Volume`);
+            const cardEl = document.getElementById(`etf${etfNum}Card`);
+
+            priceEl.textContent = etf.price.toFixed(2);
+            const changeSign = etf.change >= 0 ? '+' : '';
+            changeEl.textContent = `${changeSign}${etf.change.toFixed(2)} (${changeSign}${etf.changePercent.toFixed(2)}%)`;
+            changeEl.className = `etf-info-value ${etf.change >= 0 ? 'positive' : 'negative'}`;
+            volumeEl.textContent = etf.volume;
+
+            infoDiv.style.display = 'block';
+            cardEl.classList.add('active');
+        }
+
+        // 检查并更新偏差数据
+        function checkAndUpdateDeviation() {
+            if (selectedETF1 && selectedETF2) {
+                if (selectedETF1 === selectedETF2) {
+                    alert('请选择两个不同的ETF进行对比！');
+                    return;
+                }
+                showDeviationDisplay();
+                renderDailyDeviationChart(currentTimeRange);
+                updateDeviationSummary(currentTimeRange);
+                renderPolarizationCards(); // 更新偏振度概览
+            } else {
+                hideDeviationDisplay();
+                renderPolarizationCards(); // 更新偏振度概览（显示提示信息）
+            }
+        }
+
+        // 时间范围选择器事件
+        document.querySelectorAll('.time-range-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 移除所有active类
+                document.querySelectorAll('.time-range-btn').forEach(b => b.classList.remove('active'));
+                // 添加active类到当前按钮
+                this.classList.add('active');
+                // 更新当前时间范围
+                currentTimeRange = parseInt(this.getAttribute('data-range'));
+                // 重新渲染图表和统计
+                if (selectedETF1 && selectedETF2) {
+                    renderDailyDeviationChart(currentTimeRange);
+                    updateDeviationSummary(currentTimeRange);
+                }
+            });
+        });
+
+        // 显示偏差数据
+        function showDeviationDisplay() {
+            document.getElementById('deviationDisplay').style.display = 'block';
+        }
+
+        // 隐藏偏差数据
+        function hideDeviationDisplay() {
+            document.getElementById('deviationDisplay').style.display = 'none';
+        }
+
+        // 更新偏差摘要
+        function updateDeviationSummary(timeRange) {
+            // 根据时间范围生成模拟数据
+            const baseDev = 0.85;
+            const todayDev = (Math.random() * 0.3 + 0.7).toFixed(3);
+            
+            // 计算不同时间段的平均偏差
+            // 周平均偏差（近7天）
+            const weekAvg = (baseDev + (Math.random() * 0.1 - 0.05)).toFixed(3);
+            // 月平均偏差（近30天）
+            const monthAvg = (baseDev + (Math.random() * 0.15 - 0.075)).toFixed(3);
+            // 年平均偏差（近365天）
+            const yearAvg = baseDev.toFixed(3);
+
+            // 更新显示
+            document.getElementById('todayDeviation').textContent = todayDev;
+            document.getElementById('weekAvgDeviation').textContent = weekAvg;
+            document.getElementById('monthAvgDeviation').textContent = monthAvg;
+            document.getElementById('yearAvgDeviation').textContent = yearAvg;
+
+            // 根据偏差值设置颜色
+            const todayEl = document.getElementById('todayDeviation');
+            todayEl.className = 'deviation-summary-value';
+            if (parseFloat(todayDev) > 0.9) {
+                todayEl.classList.add('high');
+            } else if (parseFloat(todayDev) < 0.8) {
+                todayEl.classList.add('low');
+            }
+
+            // 周平均偏差颜色
+            const weekEl = document.getElementById('weekAvgDeviation');
+            weekEl.className = 'deviation-summary-value';
+            if (parseFloat(weekAvg) > 0.9) {
+                weekEl.classList.add('high');
+            } else if (parseFloat(weekAvg) < 0.8) {
+                weekEl.classList.add('low');
+            }
+
+            // 月平均偏差颜色
+            const monthEl = document.getElementById('monthAvgDeviation');
+            monthEl.className = 'deviation-summary-value';
+            if (parseFloat(monthAvg) > 0.9) {
+                monthEl.classList.add('high');
+            } else if (parseFloat(monthAvg) < 0.8) {
+                monthEl.classList.add('low');
+            }
+
+            // 年平均偏差颜色
+            const yearEl = document.getElementById('yearAvgDeviation');
+            yearEl.className = 'deviation-summary-value';
+            if (parseFloat(yearAvg) > 0.9) {
+                yearEl.classList.add('high');
+            } else if (parseFloat(yearAvg) < 0.8) {
+                yearEl.classList.add('low');
+            }
+        }
+
+        // 渲染每日偏差图表
+        function renderDailyDeviationChart(timeRange = 7) {
+            const chart = echarts.init(document.getElementById('dailyDeviationChart'));
+            const dates = [];
+            const deviationData = [];
+            const etf1Data = [];
+            const etf2Data = [];
+            
+            // 根据时间范围生成数据
+            // 对于较长时间范围，可以只显示工作日（每周5天）
+            const isLongRange = timeRange > 90;
+            const dataPoints = isLongRange ? Math.min(timeRange / 5, 250) : timeRange;
+            const step = isLongRange ? Math.ceil(timeRange / dataPoints) : 1;
+            
+            // 生成数据
+            let basePrice1 = etfData[selectedETF1].price;
+            let basePrice2 = etfData[selectedETF2].price;
+            
+            for (let i = timeRange; i >= 0; i -= step) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                
+                // 格式化日期显示
+                let dateStr;
+                if (timeRange <= 30) {
+                    dateStr = date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' });
+                } else if (timeRange <= 180) {
+                    dateStr = date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' });
+                } else {
+                    dateStr = date.toLocaleDateString('zh-CN', { year: '2-digit', month: '2-digit', day: '2-digit' });
+                }
+                dates.push(dateStr);
+                
+                // 模拟价格变化（带趋势）
+                const trend1 = (timeRange - i) / timeRange * 0.1; // 轻微上升趋势
+                const trend2 = (timeRange - i) / timeRange * 0.08;
+                const random1 = (Math.random() * 0.2 - 0.1);
+                const random2 = (Math.random() * 0.2 - 0.1);
+                
+                const price1 = basePrice1 + trend1 + random1;
+                const price2 = basePrice2 + trend2 + random2;
+                
+                etf1Data.push(price1.toFixed(2));
+                etf2Data.push(price2.toFixed(2));
+                
+                // 计算偏差（价格比）
+                const deviation = (price1 / price2).toFixed(3);
+                deviationData.push(deviation);
+            }
+            
+            // 如果数据点太多，进行采样
+            if (dates.length > 250) {
+                const sampledDates = [];
+                const sampledDeviation = [];
+                const sampledEtf1 = [];
+                const sampledEtf2 = [];
+                const sampleStep = Math.ceil(dates.length / 250);
+                
+                for (let i = 0; i < dates.length; i += sampleStep) {
+                    sampledDates.push(dates[i]);
+                    sampledDeviation.push(deviationData[i]);
+                    sampledEtf1.push(etf1Data[i]);
+                    sampledEtf2.push(etf2Data[i]);
+                }
+                
+                dates.length = 0;
+                dates.push(...sampledDates);
+                deviationData.length = 0;
+                deviationData.push(...sampledDeviation);
+                etf1Data.length = 0;
+                etf1Data.push(...sampledEtf1);
+                etf2Data.length = 0;
+                etf2Data.push(...sampledEtf2);
+            }
+
+            // 时间范围标签
+            const timeRangeLabels = {
+                7: '近1周',
+                30: '近1月',
+                90: '近3月',
+                180: '近6月',
+                365: '近1年',
+                1095: '近3年'
+            };
+
+            const option = {
+                title: {
+                    text: `${etfData[selectedETF1].name} vs ${etfData[selectedETF2].name} - ${timeRangeLabels[timeRange]}偏差趋势`,
+                    left: 'center',
+                    textStyle: { fontSize: 14 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'cross' },
+                    formatter: function(params) {
+                        let result = params[0].name + '<br/>';
+                        params.forEach(function(item) {
+                            result += item.marker + item.seriesName + ': ' + item.value;
+                            if (item.seriesName === '偏差值') {
+                                result += '<br/>';
+                            }
+                        });
+                        return result;
+                    }
+                },
+                legend: {
+                    data: ['偏差值', etfData[selectedETF1].name, etfData[selectedETF2].name],
+                    bottom: 0
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: dates
+                },
+                yAxis: [
+                    {
+                        type: 'value',
+                        name: '偏差值',
+                        position: 'left',
+                        axisLine: { lineStyle: { color: '#1890ff' } }
+                    },
+                    {
+                        type: 'value',
+                        name: '价格',
+                        position: 'right',
+                        axisLine: { lineStyle: { color: '#52c41a' } }
+                    }
+                ],
+                series: [
+                    {
+                        name: '偏差值',
+                        type: 'line',
+                        smooth: true,
+                        data: deviationData,
+                        yAxisIndex: 0,
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0, y: 0, x2: 0, y2: 1,
+                                colorStops: [
+                                    { offset: 0, color: 'rgba(24, 144, 255, 0.3)' },
+                                    { offset: 1, color: 'rgba(24, 144, 255, 0.1)' }
+                                ]
+                            }
+                        },
+                        lineStyle: { color: '#1890ff', width: 2 },
+                        itemStyle: { color: '#1890ff' }
+                    },
+                    {
+                        name: etfData[selectedETF1].name,
+                        type: 'line',
+                        smooth: true,
+                        data: etf1Data,
+                        yAxisIndex: 1,
+                        lineStyle: { color: '#f5222d', width: 1.5 },
+                        itemStyle: { color: '#f5222d' }
+                    },
+                    {
+                        name: etfData[selectedETF2].name,
+                        type: 'line',
+                        smooth: true,
+                        data: etf2Data,
+                        yAxisIndex: 1,
+                        lineStyle: { color: '#52c41a', width: 1.5 },
+                        itemStyle: { color: '#52c41a' }
+                    }
+                ]
+            };
+            chart.setOption(option);
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        // 计算偏振度数据（基于选中的ETF）
+        function calculatePolarizationData() {
+            if (!selectedETF1 || !selectedETF2) {
+                return null;
+            }
+
+            // 计算3年平均偏振度（模拟数据，实际应从历史数据计算）
+            // 3年约750个交易日
+            const basePrice1 = etfData[selectedETF1].price;
+            const basePrice2 = etfData[selectedETF2].price;
+            
+            // 模拟计算3年平均偏振度
+            let sumDeviation = 0;
+            const sampleDays = 750;
+            for (let i = 0; i < sampleDays; i++) {
+                const trend1 = (sampleDays - i) / sampleDays * 0.1;
+                const trend2 = (sampleDays - i) / sampleDays * 0.08;
+                const random1 = (Math.random() * 0.2 - 0.1);
+                const random2 = (Math.random() * 0.2 - 0.1);
+                const price1 = basePrice1 + trend1 + random1;
+                const price2 = basePrice2 + trend2 + random2;
+                sumDeviation += price1 / price2;
+            }
+            const avgPolarization = sumDeviation / sampleDays; // 3年平均偏振度（中度偏振基准）
+
+            // 计算当前偏振度
+            const currentPrice1 = etfData[selectedETF1].price;
+            const currentPrice2 = etfData[selectedETF2].price;
+            const currentPolarization = currentPrice1 / currentPrice2;
+
+            // 计算趋势（近30天）
+            let recentSum = 0;
+            for (let i = 30; i >= 0; i--) {
+                const trend1 = (30 - i) / 30 * 0.1;
+                const trend2 = (30 - i) / 30 * 0.08;
+                const random1 = (Math.random() * 0.2 - 0.1);
+                const random2 = (Math.random() * 0.2 - 0.1);
+                const price1 = basePrice1 + trend1 + random1;
+                const price2 = basePrice2 + trend2 + random2;
+                recentSum += price1 / price2;
+            }
+            const recentAvg = recentSum / 31;
+            const previousAvg = (recentSum - (currentPolarization * 15)) / 16; // 前15天平均
+            const trend = recentAvg > previousAvg ? 'rising' : recentAvg < previousAvg ? 'falling' : 'stable';
+
+            // 判断偏振度状态（基于3年平均值的±15%）
+            const threshold = avgPolarization * 0.15; // 15%阈值
+            let status;
+            if (currentPolarization < avgPolarization - threshold) {
+                status = 'low';
+            } else if (currentPolarization > avgPolarization + threshold) {
+                status = 'high';
+            } else {
+                status = 'moderate';
+            }
+
+            return {
+                name: `${etfData[selectedETF1].name} vs ${etfData[selectedETF2].name}`,
+                value: currentPolarization,
+                status: status,
+                avgPolarization: avgPolarization, // 3年平均（中度偏振基准）
+                threshold: threshold,
+                trend: trend
+            };
+        }
+
+        // 资金篮数据
+        const fundBasketData = [
+            { name: '创业', multiplier: 4, amount: '18k' },
+            { name: '上证', multiplier: 4, amount: '18k' },
+            { name: '深指', multiplier: 1, amount: '4.5k' },
+            { name: '现金', multiplier: 1, amount: '2.5k' },
+            { name: '加仓', multiplier: 'n', amount: '动态' }
+        ];
+
+        // 操作资金计算 - 默认值
+        let operationAmount = 2.5; // 默认操作金额（k/天）
+
+        // 计算其他金额
+        function calculateOperationAmounts(amount) {
+            const fundAmount = amount * 9; // 基金资金 = 操作金额 * 9 (7.5*3 = 22.5, 7.5 = 2.5*3)
+            const cashAmount = amount; // 现金储备 = 操作金额
+            const totalAmount = fundAmount + cashAmount; // 资金总和 = 基金资金 + 现金储备
+            
+            return {
+                operation: amount,
+                fund: fundAmount,
+                cash: cashAmount,
+                total: totalAmount
+            };
+        }
+
+        // 更新操作资金显示
+        function updateOperationCalc(amount) {
+            const amounts = calculateOperationAmounts(amount);
+            
+            // 更新操作金额输入框
+            const operationInput = document.getElementById('operationAmountInput');
+            if (operationInput) {
+                operationInput.value = amount.toFixed(1);
+            }
+            
+            // 更新基金资金
+            const fundValue = document.getElementById('fundAmountValue');
+            if (fundValue) {
+                const fundBase = (amount * 3).toFixed(1);
+                fundValue.textContent = `${amounts.fund.toFixed(1)}k (${fundBase}*3)`;
+            }
+            
+            // 更新现金储备
+            const cashValue = document.getElementById('cashAmountValue');
+            if (cashValue) {
+                cashValue.textContent = `${amounts.cash.toFixed(1)}k`;
+            }
+            
+            // 更新资金总和
+            const totalValue = document.getElementById('totalAmountValue');
+            if (totalValue) {
+                totalValue.textContent = `${amounts.total.toFixed(1)}k`;
+            }
+        }
+
+        // 最低期望收益数据
+        const minRevenueData = [
+            { operation: '1k/天', daily: '5/天(0.5%,0.05%)', weekly: '25/周(2.5%,0.25%)', monthly: '105/月(10.5%,1.05%)', yearly: '1250/年(125%,12.5%)', highlight: false },
+            { operation: '2k/天', daily: '10/天(0.5%,0.05%)', weekly: '50/周(2.5%,0.25%)', monthly: '210/月(10.5%,1.05%)', yearly: '2500/年(125%,12.5%)', highlight: true },
+            { operation: '2.5k/天', daily: '12.5/天(0.5%,0.05%)', weekly: '62.5/周(2.5%,0.25%)', monthly: '262.5/月(10.5%,1.05%)', yearly: '3150/年(125%,12.5%)', highlight: false }
+        ];
+
+        // 最高期望收益数据
+        const maxRevenueData = [
+            { operation: '1k/天', daily: '10/天(1%,0.1%)', weekly: '50/周(5%,0.5%)', monthly: '210/月(21%,2.1%)', yearly: '2500/年(250%,25%)', highlight: false },
+            { operation: '2k/天', daily: '20/天(1%,0.1%)', weekly: '100/周(5%,0.5%)', monthly: '420/月(21%,2.1%)', yearly: '5000/年(250%,25%)', highlight: true },
+            { operation: '2.5k/天', daily: '25/天(1%,0.1%)', weekly: '125/周(5%,0.5%)', monthly: '525/月(21%,2.1%)', yearly: '6250/年(250%,25%)', highlight: false }
+        ];
+
+        // 特殊情况数据
+        const specialCasesData = [
+            {
+                type: 'normal',
+                title: '连续下跌',
+                content: '当市场出现连续下跌时，系统会自动触发补仓机制，根据偏振度变化调整资金配置。',
+                action: '查看补仓策略'
+            },
+            {
+                type: 'warning',
+                title: '连续偏差',
+                content: '检测到连续偏差超过阈值，建议进行周期性矫正，重新平衡资金篮配置。',
+                action: '执行周期性矫正'
+            }
+        ];
+
+        // 生成偏振度卡片
+        function renderPolarizationCards() {
+            const container = document.getElementById('polarizationOverview');
+            
+            if (!selectedETF1 || !selectedETF2) {
+                container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #999; font-size: 14px;">请先选择两个ETF以查看偏振度概览</div>';
+                return;
+            }
+
+            const polarData = calculatePolarizationData();
+            if (!polarData) {
+                container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #999; font-size: 14px;">无法计算偏振度数据</div>';
+                return;
+            }
+
+            const statusClass = polarData.status;
+            const statusText = polarData.status === 'high' ? '高偏振' : polarData.status === 'low' ? '低偏振' : '中等偏振';
+            const trendIcon = polarData.trend === 'rising' ? '📈' : polarData.trend === 'falling' ? '📉' : '➡️';
+            
+            container.innerHTML = `
+                <div class="polar-card ${statusClass}">
+                    <div class="polar-name">${polarData.name}</div>
+                    <div class="polar-value">${polarData.value.toFixed(3)}</div>
+                    <div>
+                        <span class="polar-status ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="polar-meta">
+                        <div>3年平均: ${polarData.avgPolarization.toFixed(3)}</div>
+                        <div>偏差阈值: ±${(polarData.threshold / polarData.avgPolarization * 100).toFixed(1)}%</div>
+                        <div>趋势: ${trendIcon} ${polarData.trend === 'rising' ? '上升' : polarData.trend === 'falling' ? '下降' : '稳定'}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 生成资金篮
+        function renderFundBasket() {
+            const container = document.getElementById('fundBasket');
+            container.innerHTML = fundBasketData.map(item => `
+                <div class="basket-item">
+                    <div class="basket-name">${item.name}</div>
+                    <div class="basket-multiplier">×${item.multiplier}</div>
+                    <div class="basket-amount">${item.amount}</div>
+                </div>
+            `).join('');
+        }
+
+        // 生成操作资金计算
+        function renderOperationCalc() {
+            const container = document.getElementById('operationCalc');
+            const amounts = calculateOperationAmounts(operationAmount);
+            const fundBase = (operationAmount * 3).toFixed(1);
+            
+            container.innerHTML = `
+                <div class="calc-card">
+                    <div class="calc-row">
+                        <span class="calc-label">操作金额</span>
+                        <div class="calc-input-wrapper">
+                            <input type="number" 
+                                   id="operationAmountInput" 
+                                   class="calc-input" 
+                                   value="${operationAmount.toFixed(1)}" 
+                                   step="0.1" 
+                                   min="0.1" 
+                                   max="100"
+                                   style="width: 80px;">
+                            <span class="calc-unit">k/天</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="calc-card">
+                    <div class="calc-row">
+                        <span class="calc-label">基金资金</span>
+                        <span class="calc-value" id="fundAmountValue">${amounts.fund.toFixed(1)}k (${fundBase}*3)</span>
+                    </div>
+                </div>
+                <div class="calc-card">
+                    <div class="calc-row">
+                        <span class="calc-label">现金储备</span>
+                        <span class="calc-value" id="cashAmountValue">${amounts.cash.toFixed(1)}k</span>
+                    </div>
+                </div>
+                <div class="calc-card highlight">
+                    <div class="calc-row">
+                        <span class="calc-label">资金总和</span>
+                        <span class="calc-value" id="totalAmountValue">${amounts.total.toFixed(1)}k</span>
+                    </div>
+                </div>
+            `;
+            
+            // 添加输入事件监听
+            const input = document.getElementById('operationAmountInput');
+            if (input) {
+                input.addEventListener('input', function(e) {
+                    let value = parseFloat(e.target.value);
+                    if (isNaN(value) || value < 0.1) {
+                        value = 0.1;
+                    }
+                    if (value > 100) {
+                        value = 100;
+                    }
+                    // 限制一位小数
+                    value = Math.round(value * 10) / 10;
+                    operationAmount = value;
+                    updateOperationCalc(value);
+                });
+                
+                // 失去焦点时确保格式正确
+                input.addEventListener('blur', function(e) {
+                    let value = parseFloat(e.target.value);
+                    if (isNaN(value) || value < 0.1) {
+                        value = 0.1;
+                    }
+                    if (value > 100) {
+                        value = 100;
+                    }
+                    value = Math.round(value * 10) / 10;
+                    operationAmount = value;
+                    e.target.value = value.toFixed(1);
+                    updateOperationCalc(value);
+                });
+            }
+        }
+
+        // 生成收益表格
+        function renderRevenueTable(data, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = data.map(row => `
+                <tr class="${row.highlight ? 'highlight' : ''}">
+                    <td>${row.operation}</td>
+                    <td>${row.daily}</td>
+                    <td>${row.weekly}</td>
+                    <td>${row.monthly}</td>
+                    <td>${row.yearly}</td>
+                </tr>
+            `).join('');
+        }
+
+        // 偏差分析图表（如果已选择ETF，使用实际数据）
+        function renderDeviationChart() {
+            const chart = echarts.init(document.getElementById('deviationChart'));
+            const dates = [];
+            const deviationData = [];
+            const avgDeviation = [];
+            
+            // 如果已选择两个ETF，使用实际偏差数据，否则使用模拟数据
+            let useRealData = selectedETF1 && selectedETF2;
+            
+            for (let i = 60; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                dates.push(date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }));
+                
+                if (useRealData) {
+                    // 使用与每日偏差图表相同的数据逻辑
+                    const basePrice1 = etfData[selectedETF1].price;
+                    const price1 = basePrice1 + (Math.random() * 0.2 - 0.1);
+                    const basePrice2 = etfData[selectedETF2].price;
+                    const price2 = basePrice2 + (Math.random() * 0.2 - 0.1);
+                    deviationData.push((price1 / price2).toFixed(3));
+                } else {
+                    deviationData.push((Math.random() * 0.4 + 0.7).toFixed(2));
+                }
+                avgDeviation.push(0.99);
+            }
+
+            const option = {
+                title: {
+                    text: '偏差历史趋势',
+                    left: 'center',
+                    textStyle: { fontSize: 14 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'cross' }
+                },
+                legend: {
+                    data: ['当前偏差', '平均偏差'],
+                    bottom: 0
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: dates
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '偏差值',
+                    min: 0.5,
+                    max: 1.5
+                },
+                series: [
+                    {
+                        name: '当前偏差',
+                        type: 'line',
+                        smooth: true,
+                        data: deviationData,
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0, y: 0, x2: 0, y2: 1,
+                                colorStops: [
+                                    { offset: 0, color: 'rgba(24, 144, 255, 0.3)' },
+                                    { offset: 1, color: 'rgba(24, 144, 255, 0.1)' }
+                                ]
+                            }
+                        },
+                        lineStyle: { color: '#1890ff', width: 2 },
+                        itemStyle: { color: '#1890ff' }
+                    },
+                    {
+                        name: '平均偏差',
+                        type: 'line',
+                        data: avgDeviation,
+                        lineStyle: { color: '#52c41a', width: 2, type: 'dashed' },
+                        itemStyle: { color: '#52c41a' }
+                    }
+                ]
+            };
+            chart.setOption(option);
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        // 偏振度趋势图
+        function renderPolarizationTrend() {
+            const chart = echarts.init(document.getElementById('polarizationTrend'));
+            const dates = [];
+            const trendData = [];
+            
+            for (let i = 30; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                dates.push(date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }));
+                trendData.push((Math.random() * 0.3 + 0.6).toFixed(2));
+            }
+
+            const option = {
+                title: {
+                    text: '偏振度趋势 (近30天)',
+                    left: 'center',
+                    textStyle: { fontSize: 12 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'cross' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: dates
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '偏振度',
+                    min: 0,
+                    max: 1
+                },
+                series: [{
+                    name: '偏振度',
+                    type: 'line',
+                    smooth: true,
+                    data: trendData,
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(114, 46, 209, 0.3)' },
+                                { offset: 1, color: 'rgba(114, 46, 209, 0.1)' }
+                            ]
+                        }
+                    },
+                    lineStyle: { color: '#722ed1', width: 2 },
+                    itemStyle: { color: '#722ed1' }
+                }]
+            };
+            chart.setOption(option);
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        // 生成特殊情况
+        function renderSpecialCases() {
+            const container = document.getElementById('specialCases');
+            container.innerHTML = specialCasesData.map(caseItem => `
+                <div class="special-case ${caseItem.type === 'warning' ? 'warning' : ''}">
+                    <div class="special-case-title">${caseItem.title}</div>
+                    <div class="special-case-content">${caseItem.content}</div>
+                    <button class="action-btn">${caseItem.action}</button>
+                </div>
+            `).join('');
+        }
+
+        // 初始化所有组件
+        function init() {
+            renderPolarizationCards(); // 初始显示提示信息
+            renderFundBasket();
+            renderOperationCalc();
+            renderRevenueTable(minRevenueData, 'minRevenueTable');
+            renderRevenueTable(maxRevenueData, 'maxRevenueTable');
+            renderDeviationChart();
+            renderPolarizationTrend();
+            renderSpecialCases();
+            
+            // 默认选择第一个ETF
+            const firstETF = '510300'; // 沪深300ETF
+            const secondETF = '510500'; // 中证500ETF
+            
+            // 设置ETF1为第一个选项
+            document.getElementById('etf1Select').value = firstETF;
+            selectedETF1 = firstETF;
+            updateETFInfo(1, firstETF);
+            
+            // 设置ETF2为第二个选项
+            document.getElementById('etf2Select').value = secondETF;
+            selectedETF2 = secondETF;
+            updateETFInfo(2, secondETF);
+            
+            // 更新偏差数据和偏振度概览
+            checkAndUpdateDeviation();
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
+

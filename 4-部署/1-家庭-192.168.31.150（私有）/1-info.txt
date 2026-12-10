@@ -1,0 +1,42 @@
+# 服务器基础信息
+
+## 服务器标识
+- 服务器名称：sail-HP-Z440-Workstation
+- 服务器类型：家庭服务器（HP Z440工作站）
+
+## 操作系统信息
+- 操作系统：Ubuntu 22.04.5 LTS
+- 系统架构：x86_64 (amd64)
+- 内核版本：6.8.0-85-generic
+- 系统类型：Linux
+
+## 硬件配置
+- CPU：32核（型号需补充：执行 `lscpu | grep 'Model name'` 获取）
+- 内存：需补充（执行 `free -h` 获取详细信息）
+- 磁盘：183GB (已用 48GB, 可用 126GB, 使用率 28%)
+- 启动盘：需补充（执行 `lsblk` 或 `df -h /` 查看）
+
+## 网络信息
+- 内网IP：192.168.31.150
+- 网络接口：需补充（执行 `ip addr show` 查看）
+- 网关：需补充（执行 `ip route show` 查看）
+
+## 系统资源状态
+- 系统负载：1.09, 1.20, 0.65
+- 内存使用率：需补充（执行 `free | grep Mem | awk '{printf "%.1f%%", $3/$2 * 100.0}'`）
+- 磁盘使用率：28%
+- Swap：需补充（执行 `swapon --show` 查看）
+
+## 已安装服务
+- 需补充（执行 `systemctl list-units --type=service --state=running` 查看）
+
+## 系统工具
+- 需补充（执行相应命令查看版本）
+
+## 防火墙状态
+- ufw：需补充（执行 `ufw status` 查看）
+- firewalld：需补充（执行 `systemctl status firewalld` 查看）
+
+## 备注
+- 系统运行正常
+- 家庭内网服务器

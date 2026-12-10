@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股票数据管理</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Tab 样式 */
+        .tabs-container {
+            background: white;
+            border-radius: 8px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 2px solid #f0f0f0;
+            background: #fafafa;
+            padding: 0 20px;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .tab-item {
+            padding: 16px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-size: 14px;
+            color: #666;
+            position: relative;
+        }
+
+        .tab-item:hover {
+            color: #52c41a;
+            background: rgba(82, 196, 26, 0.05);
+        }
+
+        .tab-item.active {
+            color: #52c41a;
+            border-bottom-color: #52c41a;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            padding: 24px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 搜索筛选区 */
+        .filter-section {
+            background: #fafafa;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-item input:focus,
+        .filter-item select:focus {
+            outline: none;
+            border-color: #52c41a;
+            box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.2);
+        }
+
+        .filter-item input {
+            width: 200px;
+        }
+
+        .filter-item select {
+            width: 150px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 6px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #333;
+        }
+
+        .btn:hover {
+            border-color: #52c41a;
+            color: #52c41a;
+        }
+
+        .btn-primary {
+            background: #52c41a;
+            border-color: #52c41a;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #73d13d;
+            border-color: #73d13d;
+        }
+
+        .btn-success {
+            background: #1890ff;
+            border-color: #1890ff;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #40a9ff;
+            border-color: #40a9ff;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* 表格样式 */
+        .table-container {
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #fafafa;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #262626;
+            border-bottom: 1px solid #f0f0f0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #595959;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .positive {
+            color: #f5222d;
+        }
+
+        .negative {
+            color: #52c41a;
+        }
+
+        /* 操作列 */
+        .action-link {
+            color: #1890ff;
+            cursor: pointer;
+            margin: 0 8px;
+            text-decoration: none;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pagination-btn {
+            padding: 4px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: #52c41a;
+            color: #52c41a;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-input {
+            width: 50px;
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-item {
+                width: 100%;
+            }
+
+            .filter-item input,
+            .filter-item select {
+                width: 100%;
+            }
+
+            .tabs-header {
+                overflow-x: auto;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 股票数据管理</h1>
+            <p>Tushare Pro 股票专题数据管理平台 · 数据同步 · 查询 · 导出</p>
+        </div>
+
+        <!-- Tab 容器 -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <div class="tab-item active" onclick="switchTab('basic')">基础信息</div>
+                <div class="tab-item" onclick="switchTab('company')">上市公司基本信息</div>
+                <div class="tab-item" onclick="switchTab('ipo')">IPO新股列表</div>
+                <div class="tab-item" onclick="switchTab('daily')">A股日线行情</div>
+                <div class="tab-item" onclick="switchTab('dailybasic')">每日指标</div>
+                <div class="tab-item" onclick="switchTab('income')">利润表</div>
+                <div class="tab-item" onclick="switchTab('balancesheet')">资产负债表</div>
+                <div class="tab-item" onclick="switchTab('business')">主营业务构成</div>
+                <div class="tab-item" onclick="switchTab('report')">财报披露日期表</div>
+                <div class="tab-item" onclick="switchTab('shareholder')">股东增减持</div>
+                <div class="tab-item" onclick="switchTab('repurchase')">股票回购</div>
+                <div class="tab-item" onclick="switchTab('recommend')">券商每月荐股</div>
+                <div class="tab-item" onclick="switchTab('hsgt')">沪深港股通持股明细</div>
+                <div class="tab-item" onclick="switchTab('margin')">融资融券交易汇总</div>
+                <div class="tab-item" onclick="switchTab('transfer')">转融资交易汇总</div>
+                <div class="tab-item" onclick="switchTab('thsconcept')">同花顺概念板块资金流向</div>
+                <div class="tab-item" onclick="switchTab('thsindustry')">同花顺行业资金流向</div>
+                <div class="tab-item" onclick="switchTab('dcconcept')">东财概念及行业板块资金流向</div>
+                <div class="tab-item" onclick="switchTab('lhb')">龙虎榜每日明细</div>
+                <div class="tab-item" onclick="switchTab('lhbinstitution')">龙虎榜机构明细</div>
+                <div class="tab-item" onclick="switchTab('strongest')">最强板块统计</div>
+            </div>
+
+            <!-- Tab 1: 基础信息 -->
+            <div id="tab-basic" class="tab-content active">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码/名称：</label>
+                        <input type="text" placeholder="输入股票代码或名称" id="basic-keyword">
+                    </div>
+                    <div class="filter-item">
+                        <label>市场类别：</label>
+                        <select id="basic-market">
+                            <option value="">全部</option>
+                            <option value="主板">主板</option>
+                            <option value="创业板">创业板</option>
+                            <option value="科创板">科创板</option>
+                            <option value="CDR">CDR</option>
+                            <option value="北交所">北交所</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>交易所：</label>
+                        <select id="basic-exchange">
+                            <option value="">全部</option>
+                            <option value="SSE">上交所</option>
+                            <option value="SZSE">深交所</option>
+                            <option value="BSE">北交所</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>上市状态：</label>
+                        <select id="basic-status">
+                            <option value="L">上市</option>
+                            <option value="D">退市</option>
+                            <option value="P">暂停上市</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('basic')">查询</button>
+                        <button class="btn" onclick="resetFilter('basic')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('basic')">同步数据</button>
+                        <button class="btn" onclick="exportData('basic')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>TS代码</th>
+                                    <th>股票代码</th>
+                                    <th>股票名称</th>
+                                    <th>地域</th>
+                                    <th>所属行业</th>
+                                    <th>市场类型</th>
+                                    <th>交易所</th>
+                                    <th>上市日期</th>
+                                    <th>是否沪深港通</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SZ</td>
+                                    <td>000001</td>
+                                    <td>平安银行</td>
+                                    <td>深圳</td>
+                                    <td>银行</td>
+                                    <td>主板</td>
+                                    <td>深交所</td>
+                                    <td>1991-04-03</td>
+                                    <td>深股通</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('basic', '000001.SZ')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>000002.SZ</td>
+                                    <td>000002</td>
+                                    <td>万科A</td>
+                                    <td>深圳</td>
+                                    <td>全国地产</td>
+                                    <td>主板</td>
+                                    <td>深交所</td>
+                                    <td>1991-01-29</td>
+                                    <td>深股通</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('basic', '000002.SZ')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>600000.SH</td>
+                                    <td>600000</td>
+                                    <td>浦发银行</td>
+                                    <td>上海</td>
+                                    <td>银行</td>
+                                    <td>主板</td>
+                                    <td>上交所</td>
+                                    <td>1999-11-10</td>
+                                    <td>沪股通</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('basic', '600000.SH')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 5,234 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="524">
+                            <span>页，共 524 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: 上市公司基本信息 -->
+            <div id="tab-company" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="company-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易所：</label>
+                        <select id="company-exchange">
+                            <option value="">全部</option>
+                            <option value="SSE">上交所</option>
+                            <option value="SZSE">深交所</option>
+                            <option value="BSE">北交所</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('company')">查询</button>
+                        <button class="btn" onclick="resetFilter('company')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('company')">同步数据</button>
+                        <button class="btn" onclick="exportData('company')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>股票代码</th>
+                                    <th>公司全称</th>
+                                    <th>法人代表</th>
+                                    <th>总经理</th>
+                                    <th>董秘</th>
+                                    <th>注册资本(万元)</th>
+                                    <th>注册日期</th>
+                                    <th>所在省份</th>
+                                    <th>所在城市</th>
+                                    <th>员工人数</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SZ</td>
+                                    <td>平安银行股份有限公司</td>
+                                    <td>谢永林</td>
+                                    <td>胡跃飞</td>
+                                    <td>周强</td>
+                                    <td class="text-right">1,717,041</td>
+                                    <td>1987-12-22</td>
+                                    <td>广东</td>
+                                    <td>深圳</td>
+                                    <td class="text-right">45,678</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('company', '000001.SZ')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 4,567 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="457">
+                            <span>页，共 457 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: IPO新股列表 -->
+            <div id="tab-ipo" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="ipo-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="ipo-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="ipo-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('ipo')">查询</button>
+                        <button class="btn" onclick="resetFilter('ipo')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('ipo')">同步数据</button>
+                        <button class="btn" onclick="exportData('ipo')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>股票代码</th>
+                                    <th>股票名称</th>
+                                    <th>上市日期</th>
+                                    <th>发行价格(元)</th>
+                                    <th>发行数量(万股)</th>
+                                    <th>募集资金(万元)</th>
+                                    <th>发行市盈率</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>001234.SZ</td>
+                                    <td>新股名称</td>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right">12.50</td>
+                                    <td class="text-right">5,000</td>
+                                    <td class="text-right">62,500</td>
+                                    <td class="text-right">22.50</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('ipo', '001234.SZ')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 3,456 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="346">
+                            <span>页，共 346 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: A股日线行情 -->
+            <div id="tab-daily" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="daily-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="daily-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="daily-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="daily-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('daily')">查询</button>
+                        <button class="btn" onclick="resetFilter('daily')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('daily')">同步数据</button>
+                        <button class="btn" onclick="exportData('daily')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>股票代码</th>
+                                    <th>交易日期</th>
+                                    <th>开盘价</th>
+                                    <th>最高价</th>
+                                    <th>最低价</th>
+                                    <th>收盘价</th>
+                                    <th>昨收价</th>
+                                    <th>涨跌额</th>
+                                    <th>涨跌幅(%)</th>
+                                    <th>成交量(手)</th>
+                                    <th>成交额(千元)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SZ</td>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right">12.50</td>
+                                    <td class="text-right">12.85</td>
+                                    <td class="text-right">12.45</td>
+                                    <td class="text-right">12.70</td>
+                                    <td class="text-right">12.60</td>
+                                    <td class="text-right positive">+0.10</td>
+                                    <td class="text-right positive">+0.79%</td>
+                                    <td class="text-right">1,234,567</td>
+                                    <td class="text-right">15,678,901</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('daily', '000001.SZ')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>000001.SZ</td>
+                                    <td>2024-01-14</td>
+                                    <td class="text-right">12.55</td>
+                                    <td class="text-right">12.65</td>
+                                    <td class="text-right">12.50</td>
+                                    <td class="text-right">12.60</td>
+                                    <td class="text-right">12.58</td>
+                                    <td class="text-right positive">+0.02</td>
+                                    <td class="text-right positive">+0.16%</td>
+                                    <td class="text-right">1,123,456</td>
+                                    <td class="text-right">14,123,456</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('daily', '000001.SZ')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 1,234,567 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="123457">
+                            <span>页，共 123457 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 5: 每日指标 -->
+            <div id="tab-dailybasic" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="dailybasic-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="dailybasic-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="dailybasic-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="dailybasic-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('dailybasic')">查询</button>
+                        <button class="btn" onclick="resetFilter('dailybasic')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('dailybasic')">同步数据</button>
+                        <button class="btn" onclick="exportData('dailybasic')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>股票代码</th>
+                                    <th>交易日期</th>
+                                    <th>收盘价</th>
+                                    <th>换手率(%)</th>
+                                    <th>换手率(自由流通股)</th>
+                                    <th>量比</th>
+                                    <th>市盈率</th>
+                                    <th>市盈率TTM</th>
+                                    <th>市净率</th>
+                                    <th>市销率</th>
+                                    <th>总市值(万元)</th>
+                                    <th>流通市值(万元)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SZ</td>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right">12.70</td>
+                                    <td class="text-right">0.58</td>
+                                    <td class="text-right">0.65</td>
+                                    <td class="text-right">1.12</td>
+                                    <td class="text-right">8.69</td>
+                                    <td class="text-right">8.85</td>
+                                    <td class="text-right">0.72</td>
+                                    <td class="text-right">2.35</td>
+                                    <td class="text-right">2,456,789</td>
+                                    <td class="text-right">2,123,456</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('dailybasic', '000001.SZ')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 2,345,678 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="234568">
+                            <span>页，共 234568 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 6: 利润表 -->
+            <div id="tab-income" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="income-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>报告期：</label>
+                        <input type="date" id="income-period">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="income-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="income-end">
+                    </div>
+                    <div class="filter-item">
+                        <label>报告类型：</label>
+                        <select id="income-report">
+                            <option value="">全部</option>
+                            <option value="1">合并报表</option>
+                            <option value="2">单季合并</option>
+                            <option value="6">母公司报表</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('income')">查询</button>
+                        <button class="btn" onclick="resetFilter('income')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('income')">同步数据</button>
+                        <button class="btn" onclick="exportData('income')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>股票代码</th>
+                                    <th>公告日期</th>
+                                    <th>报告期</th>
+                                    <th>报告类型</th>
+                                    <th>基本每股收益</th>
+                                    <th>稀释每股收益</th>
+                                    <th>营业总收入</th>
+                                    <th>营业收入</th>
+                                    <th>营业利润</th>
+                                    <th>利润总额</th>
+                                    <th>净利润</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SZ</td>
+                                    <td>2024-01-15</td>
+                                    <td>2023-12-31</td>
+                                    <td>合并报表</td>
+                                    <td class="text-right">1.85</td>
+                                    <td class="text-right">1.85</td>
+                                    <td class="text-right">1,234,567</td>
+                                    <td class="text-right">1,123,456</td>
+                                    <td class="text-right">456,789</td>
+                                    <td class="text-right">445,678</td>
+                                    <td class="text-right">345,678</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('income', '000001.SZ')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 45,678 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="4568">
+                            <span>页，共 4568 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 7: 资产负债表 -->
+            <div id="tab-balancesheet" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="balancesheet-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>报告期：</label>
+                        <input type="date" id="balancesheet-period">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="balancesheet-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="balancesheet-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('balancesheet')">查询</button>
+                        <button class="btn" onclick="resetFilter('balancesheet')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('balancesheet')">同步数据</button>
+                        <button class="btn" onclick="exportData('balancesheet')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>股票代码</th>
+                                    <th>公告日期</th>
+                                    <th>报告期</th>
+                                    <th>报告类型</th>
+                                    <th>资产总计</th>
+                                    <th>流动资产合计</th>
+                                    <th>非流动资产合计</th>
+                                    <th>负债合计</th>
+                                    <th>流动负债合计</th>
+                                    <th>股东权益合计</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SZ</td>
+                                    <td>2024-01-15</td>
+                                    <td>2023-12-31</td>
+                                    <td>合并报表</td>
+                                    <td class="text-right">4,567,890</td>
+                                    <td class="text-right">2,345,678</td>
+                                    <td class="text-right">2,222,212</td>
+                                    <td class="text-right">3,456,789</td>
+                                    <td class="text-right">2,123,456</td>
+                                    <td class="text-right">1,111,101</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('balancesheet', '000001.SZ')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 45,678 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="4568">
+                            <span>页，共 4568 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 8: 主营业务构成 -->
+            <div id="tab-business" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="business-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>报告期：</label>
+                        <input type="date" id="business-period">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('business')">查询</button>
+                        <button class="btn" onclick="resetFilter('business')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('business')">同步数据</button>
+                        <button class="btn" onclick="exportData('business')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 9: 财报披露日期表 -->
+            <div id="tab-report" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="report-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>报告期：</label>
+                        <input type="date" id="report-period">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('report')">查询</button>
+                        <button class="btn" onclick="resetFilter('report')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('report')">同步数据</button>
+                        <button class="btn" onclick="exportData('report')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 10: 股东增减持 -->
+            <div id="tab-shareholder" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="shareholder-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="shareholder-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="shareholder-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('shareholder')">查询</button>
+                        <button class="btn" onclick="resetFilter('shareholder')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('shareholder')">同步数据</button>
+                        <button class="btn" onclick="exportData('shareholder')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 11: 股票回购 -->
+            <div id="tab-repurchase" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="repurchase-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="repurchase-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="repurchase-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('repurchase')">查询</button>
+                        <button class="btn" onclick="resetFilter('repurchase')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('repurchase')">同步数据</button>
+                        <button class="btn" onclick="exportData('repurchase')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 12: 券商每月荐股 -->
+            <div id="tab-recommend" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="recommend-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>月份：</label>
+                        <input type="month" id="recommend-month">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('recommend')">查询</button>
+                        <button class="btn" onclick="resetFilter('recommend')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('recommend')">同步数据</button>
+                        <button class="btn" onclick="exportData('recommend')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 13: 沪深港股通持股明细 -->
+            <div id="tab-hsgt" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="hsgt-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="hsgt-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="hsgt-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="hsgt-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('hsgt')">查询</button>
+                        <button class="btn" onclick="resetFilter('hsgt')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('hsgt')">同步数据</button>
+                        <button class="btn" onclick="exportData('hsgt')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 14: 融资融券交易汇总 -->
+            <div id="tab-margin" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="margin-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="margin-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="margin-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="margin-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('margin')">查询</button>
+                        <button class="btn" onclick="resetFilter('margin')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('margin')">同步数据</button>
+                        <button class="btn" onclick="exportData('margin')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 15: 转融资交易汇总 -->
+            <div id="tab-transfer" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="transfer-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="transfer-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="transfer-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('transfer')">查询</button>
+                        <button class="btn" onclick="resetFilter('transfer')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('transfer')">同步数据</button>
+                        <button class="btn" onclick="exportData('transfer')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 16: 同花顺概念板块资金流向 -->
+            <div id="tab-thsconcept" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>概念代码：</label>
+                        <input type="text" placeholder="输入概念代码" id="thsconcept-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="thsconcept-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="thsconcept-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="thsconcept-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('thsconcept')">查询</button>
+                        <button class="btn" onclick="resetFilter('thsconcept')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('thsconcept')">同步数据</button>
+                        <button class="btn" onclick="exportData('thsconcept')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 17: 同花顺行业资金流向 -->
+            <div id="tab-thsindustry" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>行业代码：</label>
+                        <input type="text" placeholder="输入行业代码" id="thsindustry-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="thsindustry-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="thsindustry-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="thsindustry-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('thsindustry')">查询</button>
+                        <button class="btn" onclick="resetFilter('thsindustry')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('thsindustry')">同步数据</button>
+                        <button class="btn" onclick="exportData('thsindustry')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 18: 东财概念及行业板块资金流向 -->
+            <div id="tab-dcconcept" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>板块代码：</label>
+                        <input type="text" placeholder="输入板块代码" id="dcconcept-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="dcconcept-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="dcconcept-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="dcconcept-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('dcconcept')">查询</button>
+                        <button class="btn" onclick="resetFilter('dcconcept')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('dcconcept')">同步数据</button>
+                        <button class="btn" onclick="exportData('dcconcept')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 19: 龙虎榜每日明细 -->
+            <div id="tab-lhb" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="lhb-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="lhb-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="lhb-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="lhb-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('lhb')">查询</button>
+                        <button class="btn" onclick="resetFilter('lhb')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('lhb')">同步数据</button>
+                        <button class="btn" onclick="exportData('lhb')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 20: 龙虎榜机构明细 -->
+            <div id="tab-lhbinstitution" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>股票代码：</label>
+                        <input type="text" placeholder="如：000001.SZ" id="lhbinstitution-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="lhbinstitution-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="lhbinstitution-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="lhbinstitution-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('lhbinstitution')">查询</button>
+                        <button class="btn" onclick="resetFilter('lhbinstitution')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('lhbinstitution')">同步数据</button>
+                        <button class="btn" onclick="exportData('lhbinstitution')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 21: 最强板块统计 -->
+            <div id="tab-strongest" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="strongest-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="strongest-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="strongest-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('strongest')">查询</button>
+                        <button class="btn" onclick="resetFilter('strongest')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('strongest')">同步数据</button>
+                        <button class="btn" onclick="exportData('strongest')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab切换功能
+        function switchTab(tabKey) {
+            // 隐藏所有tab内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 移除所有tab项的active状态
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 显示选中的tab内容
+            document.getElementById('tab-' + tabKey).classList.add('active');
+            
+            // 设置选中的tab项为active
+            event.target.classList.add('active');
+        }
+
+        // 查询数据
+        function queryData(type) {
+            console.log('查询数据:', type);
+            alert('查询功能待实现');
+        }
+
+        // 重置筛选
+        function resetFilter(type) {
+            const inputs = document.querySelectorAll(`#tab-${type} input, #tab-${type} select`);
+            inputs.forEach(input => {
+                if (input.type === 'text' || input.type === 'date' || input.type === 'month') {
+                    input.value = '';
+                } else if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                }
+            });
+        }
+
+        // 同步数据
+        function syncData(type) {
+            console.log('同步数据:', type);
+            if (confirm('确定要同步该类型的数据吗？')) {
+                alert('数据同步任务已提交，请稍后查看结果');
+            }
+        }
+
+        // 导出数据
+        function exportData(type) {
+            console.log('导出数据:', type);
+            alert('导出功能待实现');
+        }
+
+        // 查看详情
+        function viewDetail(type, code) {
+            console.log('查看详情:', type, code);
+            alert(`查看 ${type} 类型的数据详情，代码：${code}`);
+        }
+
+        // 初始化：设置默认日期
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                if (!input.value && input.id.includes('date')) {
+                    input.value = today;
+                }
+            });
+        };
+    </script>
+</body>
+</html>
+

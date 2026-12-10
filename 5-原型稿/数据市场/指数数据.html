@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>指数数据管理</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Tab 样式 */
+        .tabs-container {
+            background: white;
+            border-radius: 8px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 2px solid #f0f0f0;
+            background: #fafafa;
+            padding: 0 20px;
+            overflow-x: auto;
+        }
+
+        .tab-item {
+            padding: 16px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-size: 14px;
+            color: #666;
+            position: relative;
+        }
+
+        .tab-item:hover {
+            color: #1890ff;
+            background: rgba(24, 144, 255, 0.05);
+        }
+
+        .tab-item.active {
+            color: #1890ff;
+            border-bottom-color: #1890ff;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            padding: 24px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 搜索筛选区 */
+        .filter-section {
+            background: #fafafa;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-item input:focus,
+        .filter-item select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .filter-item input {
+            width: 200px;
+        }
+
+        .filter-item select {
+            width: 150px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 6px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #333;
+        }
+
+        .btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .btn-primary {
+            background: #1890ff;
+            border-color: #1890ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #40a9ff;
+            border-color: #40a9ff;
+        }
+
+        .btn-success {
+            background: #52c41a;
+            border-color: #52c41a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #73d13d;
+            border-color: #73d13d;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* 表格样式 */
+        .table-container {
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #fafafa;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #262626;
+            border-bottom: 1px solid #f0f0f0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #595959;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .positive {
+            color: #f5222d;
+        }
+
+        .negative {
+            color: #52c41a;
+        }
+
+        /* 操作列 */
+        .action-link {
+            color: #1890ff;
+            cursor: pointer;
+            margin: 0 8px;
+            text-decoration: none;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        .action-link.danger {
+            color: #ff4d4f;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pagination-btn {
+            padding: 4px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-input {
+            width: 50px;
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* 统计卡片 */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .stat-card-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .stat-card-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .stat-card-desc {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-item {
+                width: 100%;
+            }
+
+            .filter-item input,
+            .filter-item select {
+                width: 100%;
+            }
+
+            .tabs-header {
+                overflow-x: auto;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 指数数据管理</h1>
+            <p>Tushare Pro 指数专题数据管理平台 · 数据同步 · 查询 · 导出</p>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-card-title">总数据量</div>
+                <div class="stat-card-value">1,234,567</div>
+                <div class="stat-card-desc">条记录</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">今日同步</div>
+                <div class="stat-card-value">12,345</div>
+                <div class="stat-card-desc">条新数据</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">指数数量</div>
+                <div class="stat-card-value">856</div>
+                <div class="stat-card-desc">个指数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-title">最后更新</div>
+                <div class="stat-card-value">2024-01-15</div>
+                <div class="stat-card-desc">14:30:25</div>
+            </div>
+        </div>
+
+        <!-- Tab 容器 -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <div class="tab-item active" onclick="switchTab('basic')">指数基础信息</div>
+                <div class="tab-item" onclick="switchTab('daily')">日线行情</div>
+                <div class="tab-item" onclick="switchTab('dailybasic')">大盘指数每日指标</div>
+                <div class="tab-item" onclick="switchTab('realtime')">交易所指数实时日线</div>
+                <div class="tab-item" onclick="switchTab('weekly')">指数周线行情</div>
+                <div class="tab-item" onclick="switchTab('swclassify')">申万行业分类</div>
+                <div class="tab-item" onclick="switchTab('swmember')">申万行业成分构成</div>
+                <div class="tab-item" onclick="switchTab('swdaily')">申万行业日线行情</div>
+                <div class="tab-item" onclick="switchTab('global')">国际指数</div>
+            </div>
+
+            <!-- Tab 1: 指数基础信息 -->
+            <div id="tab-basic" class="tab-content active">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>指数代码/名称：</label>
+                        <input type="text" placeholder="输入指数代码或名称" id="basic-keyword">
+                    </div>
+                    <div class="filter-item">
+                        <label>市场：</label>
+                        <select id="basic-market">
+                            <option value="">全部</option>
+                            <option value="MSCI">MSCI</option>
+                            <option value="CSI">CSI</option>
+                            <option value="SSE">SSE</option>
+                            <option value="SZSE">SZSE</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>发布机构：</label>
+                        <select id="basic-publisher">
+                            <option value="">全部</option>
+                            <option value="SSE">上交所</option>
+                            <option value="SZSE">深交所</option>
+                            <option value="CSI">中证指数</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('basic')">查询</button>
+                        <button class="btn" onclick="resetFilter('basic')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('basic')">同步数据</button>
+                        <button class="btn" onclick="exportData('basic')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>指数代码</th>
+                                    <th>指数名称</th>
+                                    <th>市场</th>
+                                    <th>发布机构</th>
+                                    <th>指数类型</th>
+                                    <th>发布日期</th>
+                                    <th>基点</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SH</td>
+                                    <td>上证指数</td>
+                                    <td>SSE</td>
+                                    <td>上交所</td>
+                                    <td>综合指数</td>
+                                    <td>1991-07-15</td>
+                                    <td>100</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('basic', '000001.SH')">详情</a>
+                                        <a class="action-link" onclick="editData('basic', '000001.SH')">编辑</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>399001.SZ</td>
+                                    <td>深证成指</td>
+                                    <td>SZSE</td>
+                                    <td>深交所</td>
+                                    <td>成分指数</td>
+                                    <td>1995-01-23</td>
+                                    <td>1000</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('basic', '399001.SZ')">详情</a>
+                                        <a class="action-link" onclick="editData('basic', '399001.SZ')">编辑</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>000300.SH</td>
+                                    <td>沪深300</td>
+                                    <td>CSI</td>
+                                    <td>中证指数</td>
+                                    <td>成分指数</td>
+                                    <td>2005-04-08</td>
+                                    <td>1000</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('basic', '000300.SH')">详情</a>
+                                        <a class="action-link" onclick="editData('basic', '000300.SH')">编辑</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>000905.SH</td>
+                                    <td>中证500</td>
+                                    <td>CSI</td>
+                                    <td>中证指数</td>
+                                    <td>成分指数</td>
+                                    <td>2007-01-15</td>
+                                    <td>1000</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('basic', '000905.SH')">详情</a>
+                                        <a class="action-link" onclick="editData('basic', '000905.SH')">编辑</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>399006.SZ</td>
+                                    <td>创业板指</td>
+                                    <td>SZSE</td>
+                                    <td>深交所</td>
+                                    <td>成分指数</td>
+                                    <td>2010-06-01</td>
+                                    <td>1000</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('basic', '399006.SZ')">详情</a>
+                                        <a class="action-link" onclick="editData('basic', '399006.SZ')">编辑</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 856 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="86">
+                            <span>页，共 86 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: 日线行情 -->
+            <div id="tab-daily" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>指数代码：</label>
+                        <input type="text" placeholder="如：000001.SH" id="daily-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="daily-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="daily-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('daily')">查询</button>
+                        <button class="btn" onclick="resetFilter('daily')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('daily')">同步数据</button>
+                        <button class="btn" onclick="exportData('daily')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>指数代码</th>
+                                    <th>交易日期</th>
+                                    <th>收盘点位</th>
+                                    <th>开盘点位</th>
+                                    <th>最高点位</th>
+                                    <th>最低点位</th>
+                                    <th>涨跌点</th>
+                                    <th>涨跌幅(%)</th>
+                                    <th>成交量(手)</th>
+                                    <th>成交额(千元)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SH</td>
+                                    <td>2024-01-15</td>
+                                    <td>2886.65</td>
+                                    <td>2880.12</td>
+                                    <td>2892.34</td>
+                                    <td>2875.89</td>
+                                    <td class="positive">+12.45</td>
+                                    <td class="positive">+0.43%</td>
+                                    <td class="text-right">1,234,567</td>
+                                    <td class="text-right">2,345,678</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('daily', '000001.SH')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>000001.SH</td>
+                                    <td>2024-01-14</td>
+                                    <td>2874.20</td>
+                                    <td>2878.56</td>
+                                    <td>2885.12</td>
+                                    <td>2870.34</td>
+                                    <td class="negative">-8.23</td>
+                                    <td class="negative">-0.29%</td>
+                                    <td class="text-right">1,123,456</td>
+                                    <td class="text-right">2,123,456</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('daily', '000001.SH')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 12,345 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="1235">
+                            <span>页，共 1235 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: 大盘指数每日指标 -->
+            <div id="tab-dailybasic" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>指数代码：</label>
+                        <input type="text" placeholder="如：000001.SH" id="dailybasic-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="dailybasic-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>日期范围：</label>
+                        <input type="date" id="dailybasic-start" placeholder="开始日期">
+                        <span>至</span>
+                        <input type="date" id="dailybasic-end" placeholder="结束日期">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('dailybasic')">查询</button>
+                        <button class="btn" onclick="resetFilter('dailybasic')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('dailybasic')">同步数据</button>
+                        <button class="btn" onclick="exportData('dailybasic')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>指数代码</th>
+                                    <th>交易日期</th>
+                                    <th>总市值(元)</th>
+                                    <th>流通市值(元)</th>
+                                    <th>总股本(股)</th>
+                                    <th>流通股本(股)</th>
+                                    <th>换手率</th>
+                                    <th>换手率(自由流通)</th>
+                                    <th>市盈率</th>
+                                    <th>市盈率TTM</th>
+                                    <th>市净率</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SH</td>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right">45,678,901,234,567</td>
+                                    <td class="text-right">38,901,234,567,890</td>
+                                    <td class="text-right">3,456,789,012</td>
+                                    <td class="text-right">2,901,234,567</td>
+                                    <td class="text-right">0.38%</td>
+                                    <td class="text-right">0.45%</td>
+                                    <td class="text-right">11.92</td>
+                                    <td class="text-right">12.15</td>
+                                    <td class="text-right">1.23</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('dailybasic', '000001.SH')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 8,234 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="824">
+                            <span>页，共 824 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: 交易所指数实时日线 -->
+            <div id="tab-realtime" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>指数代码：</label>
+                        <input type="text" placeholder="如：000001.SH" id="realtime-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="realtime-date">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('realtime')">查询</button>
+                        <button class="btn" onclick="resetFilter('realtime')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('realtime')">同步数据</button>
+                        <button class="btn" onclick="exportData('realtime')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>暂无数据，请先同步数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 5: 指数周线行情 -->
+            <div id="tab-weekly" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>指数代码：</label>
+                        <input type="text" placeholder="如：000001.SH" id="weekly-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="weekly-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="weekly-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('weekly')">查询</button>
+                        <button class="btn" onclick="resetFilter('weekly')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('weekly')">同步数据</button>
+                        <button class="btn" onclick="exportData('weekly')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>指数代码</th>
+                                    <th>交易周</th>
+                                    <th>收盘点位</th>
+                                    <th>开盘点位</th>
+                                    <th>最高点位</th>
+                                    <th>最低点位</th>
+                                    <th>涨跌幅(%)</th>
+                                    <th>成交量(手)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>000001.SH</td>
+                                    <td>2024-W02</td>
+                                    <td>2886.65</td>
+                                    <td>2870.12</td>
+                                    <td>2892.34</td>
+                                    <td>2865.89</td>
+                                    <td class="positive">+0.58%</td>
+                                    <td class="text-right">6,234,567</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('weekly', '000001.SH')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 2,345 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="235">
+                            <span>页，共 235 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 6: 申万行业分类 -->
+            <div id="tab-swclassify" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>行业级别：</label>
+                        <select id="swclassify-level">
+                            <option value="">全部</option>
+                            <option value="L1">一级行业</option>
+                            <option value="L2">二级行业</option>
+                            <option value="L3">三级行业</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>版本：</label>
+                        <select id="swclassify-version">
+                            <option value="sw2021">2021版本</option>
+                            <option value="sw2014">2014版本</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>行业名称：</label>
+                        <input type="text" placeholder="输入行业名称" id="swclassify-name">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('swclassify')">查询</button>
+                        <button class="btn" onclick="resetFilter('swclassify')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('swclassify')">同步数据</button>
+                        <button class="btn" onclick="exportData('swclassify')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>行业代码</th>
+                                    <th>指数代码</th>
+                                    <th>一级行业</th>
+                                    <th>二级行业</th>
+                                    <th>三级行业</th>
+                                    <th>指数类别</th>
+                                    <th>是否发布</th>
+                                    <th>成分股数</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>110000</td>
+                                    <td>801010</td>
+                                    <td>农林牧渔</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td>一级行业</td>
+                                    <td>是</td>
+                                    <td>100</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('swclassify', '110000')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>110100</td>
+                                    <td>801016</td>
+                                    <td>农林牧渔</td>
+                                    <td>种植业</td>
+                                    <td>-</td>
+                                    <td>二级行业</td>
+                                    <td>是</td>
+                                    <td>20</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('swclassify', '110100')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 346 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="35">
+                            <span>页，共 35 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 7: 申万行业成分构成 -->
+            <div id="tab-swmember" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>指数代码：</label>
+                        <input type="text" placeholder="如：801010" id="swmember-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="swmember-date">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('swmember')">查询</button>
+                        <button class="btn" onclick="resetFilter('swmember')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('swmember')">同步数据</button>
+                        <button class="btn" onclick="exportData('swmember')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>指数代码</th>
+                                    <th>成分代码</th>
+                                    <th>成分名称</th>
+                                    <th>权重(%)</th>
+                                    <th>交易日期</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>801010</td>
+                                    <td>000001.SZ</td>
+                                    <td>平安银行</td>
+                                    <td class="text-right">5.23%</td>
+                                    <td>2024-01-15</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('swmember', '801010')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 12,456 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="1246">
+                            <span>页，共 1246 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 8: 申万行业日线行情 -->
+            <div id="tab-swdaily" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>指数代码：</label>
+                        <input type="text" placeholder="如：801010" id="swdaily-code">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="swdaily-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="swdaily-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('swdaily')">查询</button>
+                        <button class="btn" onclick="resetFilter('swdaily')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('swdaily')">同步数据</button>
+                        <button class="btn" onclick="exportData('swdaily')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>指数代码</th>
+                                    <th>交易日期</th>
+                                    <th>收盘点位</th>
+                                    <th>开盘点位</th>
+                                    <th>最高点位</th>
+                                    <th>最低点位</th>
+                                    <th>涨跌幅(%)</th>
+                                    <th>成交量(手)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>801010</td>
+                                    <td>2024-01-15</td>
+                                    <td>1234.56</td>
+                                    <td>1230.12</td>
+                                    <td>1240.34</td>
+                                    <td>1225.89</td>
+                                    <td class="positive">+0.35%</td>
+                                    <td class="text-right">234,567</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('swdaily', '801010')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 5,678 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="568">
+                            <span>页，共 568 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 9: 国际指数 -->
+            <div id="tab-global" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>指数代码：</label>
+                        <select id="global-code">
+                            <option value="">全部</option>
+                            <option value="XIN9">富时中国A50指数</option>
+                            <option value="HSI">恒生指数</option>
+                            <option value="HKTECH">恒生科技指数</option>
+                            <option value="DJI">道琼斯工业指数</option>
+                            <option value="SPX">标普500指数</option>
+                            <option value="IXIC">纳斯达克指数</option>
+                            <option value="FTSE">富时100指数</option>
+                            <option value="N225">日经225指数</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="global-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="global-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('global')">查询</button>
+                        <button class="btn" onclick="resetFilter('global')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('global')">同步数据</button>
+                        <button class="btn" onclick="exportData('global')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>指数代码</th>
+                                    <th>指数名称</th>
+                                    <th>交易日期</th>
+                                    <th>收盘点位</th>
+                                    <th>开盘点位</th>
+                                    <th>最高点位</th>
+                                    <th>最低点位</th>
+                                    <th>涨跌幅(%)</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>XIN9</td>
+                                    <td>富时中国A50指数</td>
+                                    <td>2024-01-15</td>
+                                    <td>12345.67</td>
+                                    <td>12300.12</td>
+                                    <td>12380.34</td>
+                                    <td>12280.89</td>
+                                    <td class="positive">+0.37%</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('global', 'XIN9')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>HSI</td>
+                                    <td>恒生指数</td>
+                                    <td>2024-01-15</td>
+                                    <td>16345.67</td>
+                                    <td>16300.12</td>
+                                    <td>16380.34</td>
+                                    <td>16280.89</td>
+                                    <td class="negative">-0.25%</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('global', 'HSI')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 3,456 条记录，每页 10 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="346">
+                            <span>页，共 346 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab切换功能
+        function switchTab(tabKey) {
+            // 隐藏所有tab内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 移除所有tab项的active状态
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 显示选中的tab内容
+            document.getElementById('tab-' + tabKey).classList.add('active');
+            
+            // 设置选中的tab项为active
+            event.target.classList.add('active');
+        }
+
+        // 查询数据
+        function queryData(type) {
+            console.log('查询数据:', type);
+            alert('查询功能待实现');
+        }
+
+        // 重置筛选
+        function resetFilter(type) {
+            const inputs = document.querySelectorAll(`#tab-${type} input, #tab-${type} select`);
+            inputs.forEach(input => {
+                if (input.type === 'text' || input.type === 'date') {
+                    input.value = '';
+                } else if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                }
+            });
+        }
+
+        // 同步数据
+        function syncData(type) {
+            console.log('同步数据:', type);
+            if (confirm('确定要同步该类型的数据吗？')) {
+                alert('数据同步任务已提交，请稍后查看结果');
+            }
+        }
+
+        // 导出数据
+        function exportData(type) {
+            console.log('导出数据:', type);
+            alert('导出功能待实现');
+        }
+
+        // 查看详情
+        function viewDetail(type, code) {
+            console.log('查看详情:', type, code);
+            alert(`查看 ${type} 类型的数据详情，代码：${code}`);
+        }
+
+        // 编辑数据
+        function editData(type, code) {
+            console.log('编辑数据:', type, code);
+            alert(`编辑 ${type} 类型的数据，代码：${code}`);
+        }
+
+        // 初始化：设置默认日期
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                if (!input.value) {
+                    input.value = today;
+                }
+            });
+        };
+    </script>
+</body>
+</html>
+

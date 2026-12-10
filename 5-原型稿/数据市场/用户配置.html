@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户配置管理</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* 配置列表区 */
+        .config-list-section {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #262626;
+            border-left: 4px solid #1890ff;
+            padding-left: 12px;
+        }
+
+        /* 筛选区 */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            min-width: 150px;
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .filter-select:hover {
+            border-color: #40a9ff;
+        }
+
+        .btn {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #1890ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #40a9ff;
+        }
+
+        .btn-default {
+            background: white;
+            color: #333;
+            border: 1px solid #d9d9d9;
+        }
+
+        .btn-default:hover {
+            border-color: #40a9ff;
+            color: #1890ff;
+        }
+
+        /* 配置表格 */
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .config-table thead {
+            background: #fafafa;
+        }
+
+        .config-table th,
+        .config-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .config-table th {
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .config-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-module {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .badge-type {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .badge-default {
+            background: #fff7e6;
+            color: #fa8c16;
+        }
+
+        .badge-active {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .badge-inactive {
+            background: #fff1f0;
+            color: #ff4d4f;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-link {
+            background: none;
+            border: none;
+            color: #1890ff;
+            cursor: pointer;
+            padding: 0;
+            font-size: 14px;
+        }
+
+        .btn-link:hover {
+            color: #40a9ff;
+            text-decoration: underline;
+        }
+
+        .btn-link.danger {
+            color: #ff4d4f;
+        }
+
+        .btn-link.danger:hover {
+            color: #ff7875;
+        }
+
+        /* 配置编辑弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            width: 95%;
+            max-width: 1600px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #8c8c8c;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #262626;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            gap: 24px;
+        }
+
+        /* 左右分栏布局 */
+        .config-form-area {
+            flex: 1;
+            min-width: 0;
+            overflow-y: auto;
+        }
+
+        .json-preview-area {
+            width: 400px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #f0f0f0;
+            padding-left: 24px;
+        }
+
+        .json-preview-header {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #262626;
+        }
+
+        .json-preview-content {
+            flex: 1;
+            background: #1e1e1e;
+            border: 1px solid #3c3c3c;
+            border-radius: 4px;
+            padding: 16px;
+            font-family: 'Courier New', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: #d4d4d4;
+            min-height: 400px;
+        }
+
+        .json-preview-content.empty {
+            color: #858585;
+            font-style: italic;
+            background: #fafafa;
+            border-color: #e8e8e8;
+        }
+
+        /* 表单卡片 */
+        .form-card {
+            background: white;
+            border: 1px solid #e8e8e8;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: box-shadow 0.3s;
+        }
+
+        .form-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .form-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #262626;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 12px;
+        }
+
+        .form-card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #262626;
+        }
+
+        .form-label .required {
+            color: #ff4d4f;
+            margin-left: 4px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #40a9ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-help {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        /* 看板指数概览配置 */
+        .index-select-section {
+            background: #fafafa;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .index-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .index-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: white;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            cursor: move;
+        }
+
+        .index-item:hover {
+            border-color: #1890ff;
+            box-shadow: 0 2px 4px rgba(24, 144, 255, 0.1);
+        }
+
+        .index-item .drag-handle {
+            color: #8c8c8c;
+            margin-right: 8px;
+            cursor: move;
+        }
+
+        .index-item .index-info {
+            flex: 1;
+        }
+
+        .index-item .index-code {
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .index-item .index-name {
+            font-size: 12px;
+            color: #8c8c8c;
+            margin-top: 2px;
+        }
+
+        .index-item .remove-btn {
+            background: none;
+            border: none;
+            color: #ff4d4f;
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 14px;
+        }
+
+        .index-item .remove-btn:hover {
+            color: #ff7875;
+        }
+
+        .add-index-btn {
+            width: 100%;
+            padding: 10px;
+            border: 1px dashed #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            color: #1890ff;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .add-index-btn:hover {
+            border-color: #1890ff;
+            background: #e6f7ff;
+        }
+
+        /* 显示选项 */
+        .display-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .option-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .option-item label {
+            font-size: 14px;
+            color: #262626;
+            cursor: pointer;
+        }
+
+        /* 指数选择弹窗 */
+        .index-select-modal {
+            max-width: 800px;
+        }
+
+        .index-search {
+            margin-bottom: 16px;
+        }
+
+        .index-search input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .index-select-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .index-select-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .index-select-item:hover {
+            background: #fafafa;
+        }
+
+        .index-select-item input[type="checkbox"] {
+            margin-right: 12px;
+        }
+
+        .index-select-item .index-info {
+            flex: 1;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #8c8c8c;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面头部 -->
+        <div class="header">
+            <h1>⚙️ 用户配置管理</h1>
+            <p>管理您的个性化配置，包括看板设置、查询预设、同步配置等</p>
+        </div>
+
+        <!-- 配置列表区 -->
+        <div class="config-list-section">
+            <div class="section-title">配置列表</div>
+            
+            <!-- 筛选栏 -->
+            <div class="filter-bar">
+                <div class="filter-item">
+                    <label>模块：</label>
+                    <select class="filter-select" id="moduleFilter">
+                        <option value="">全部模块</option>
+                        <option value="dashboard">看板模块</option>
+                        <option value="index">指数模块</option>
+                        <option value="etf">ETF模块</option>
+                        <option value="fund">基金模块</option>
+                        <option value="stock">股票模块</option>
+                        <option value="system">系统模块</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>配置类型：</label>
+                    <select class="filter-select" id="typeFilter">
+                        <option value="">全部类型</option>
+                        <option value="dashboard_index_overview">看板指数概览</option>
+                        <option value="index_daily_query">指数日线查询</option>
+                        <option value="index_weekly_query">指数周线查询</option>
+                        <option value="index_dailybasic_query">大盘指数每日指标查询</option>
+                        <option value="index_global_query">国际指数查询</option>
+                        <option value="index_factor_query">指数技术因子查询</option>
+                        <option value="sw_daily_query">申万行业日线查询</option>
+                        <option value="index_sync_settings">指数同步设置</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>状态：</label>
+                    <select class="filter-select" id="statusFilter">
+                        <option value="">全部状态</option>
+                        <option value="active">启用</option>
+                        <option value="inactive">禁用</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="openAddModal()">+ 新增配置</button>
+            </div>
+
+            <!-- 配置表格 -->
+            <table class="config-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>模块</th>
+                        <th>配置类型</th>
+                        <th>配置键</th>
+                        <th>是否默认</th>
+                        <th>状态</th>
+                        <th>描述</th>
+                        <th>更新时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="configTableBody">
+                    <tr>
+                        <td>1</td>
+                        <td><span class="badge badge-module">dashboard</span></td>
+                        <td><span class="badge badge-type">dashboard_index_overview</span></td>
+                        <td>default</td>
+                        <td><span class="badge badge-default">是</span></td>
+                        <td><span class="badge badge-active">启用</span></td>
+                        <td>默认看板配置：上证指数、沪深300、中证500、创业板指、上证50、科创50</td>
+                        <td>2024-01-15 10:30:00</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-link" onclick="openEditModal(1)">编辑</button>
+                                <button class="btn-link danger" onclick="deleteConfig(1)">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><span class="badge badge-module">index</span></td>
+                        <td><span class="badge badge-type">index_daily_query</span></td>
+                        <td>default</td>
+                        <td><span class="badge badge-default">是</span></td>
+                        <td><span class="badge badge-active">启用</span></td>
+                        <td>指数日线查询默认配置</td>
+                        <td>2024-01-15 09:20:00</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-link" onclick="openEditModal(2)">编辑</button>
+                                <button class="btn-link danger" onclick="deleteConfig(2)">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td><span class="badge badge-module">index</span></td>
+                        <td><span class="badge badge-type">index_sync_settings</span></td>
+                        <td>default</td>
+                        <td><span class="badge badge-default">是</span></td>
+                        <td><span class="badge badge-active">启用</span></td>
+                        <td>指数同步设置默认配置</td>
+                        <td>2024-01-14 16:45:00</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-link" onclick="openEditModal(3)">编辑</button>
+                                <button class="btn-link danger" onclick="deleteConfig(3)">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 配置编辑弹窗 -->
+    <div class="modal-overlay" id="configModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">新增配置</div>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 左侧：配置表单区域 -->
+                <div class="config-form-area">
+                    <!-- 基础信息卡片 -->
+                    <div class="form-card">
+                        <div class="form-card-title">基础信息</div>
+                        <div class="form-card-content">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        模块<span class="required">*</span>
+                                    </label>
+                                    <select class="form-select" id="formModule" onchange="updateJsonPreview()">
+                                        <option value="">请选择模块</option>
+                                        <option value="dashboard">看板模块</option>
+                                        <option value="index">指数模块</option>
+                                        <option value="etf">ETF模块</option>
+                                        <option value="fund">基金模块</option>
+                                        <option value="stock">股票模块</option>
+                                        <option value="system">系统模块</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        配置类型<span class="required">*</span>
+                                    </label>
+                                    <select class="form-select" id="formConfigType" onchange="onConfigTypeChange()">
+                                        <option value="">请选择配置类型</option>
+                                        <option value="dashboard_index_overview">看板指数概览</option>
+                                        <option value="index_daily_query">指数日线查询</option>
+                                        <option value="index_weekly_query">指数周线查询</option>
+                                        <option value="index_dailybasic_query">大盘指数每日指标查询</option>
+                                        <option value="index_global_query">国际指数查询</option>
+                                        <option value="index_factor_query">指数技术因子查询</option>
+                                        <option value="sw_daily_query">申万行业日线查询</option>
+                                        <option value="index_sync_settings">指数同步设置</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        配置键<span class="required">*</span>
+                                    </label>
+                                    <input type="text" class="form-input" id="formConfigKey" placeholder="default" value="default" oninput="updateJsonPreview()">
+                                    <div class="form-help">配置的唯一标识，同一用户同一类型下唯一</div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">描述</label>
+                                    <input type="text" class="form-input" id="formDescription" placeholder="请输入配置描述" oninput="updateJsonPreview()">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <div class="option-item">
+                                        <input type="checkbox" id="formIsDefault" onchange="updateJsonPreview()">
+                                        <label for="formIsDefault">设为默认配置</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="option-item">
+                                        <input type="checkbox" id="formIsActive" checked onchange="updateJsonPreview()">
+                                        <label for="formIsActive">启用</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 配置内容卡片（根据配置类型动态显示） -->
+                    <div id="configContentCards"></div>
+                </div>
+
+                <!-- 右侧：JSON预览区域 -->
+                <div class="json-preview-area">
+                    <div class="json-preview-header">JSON 配置预览</div>
+                    <div class="json-preview-content empty" id="jsonPreview">
+                        请选择配置类型后，填写表单内容，JSON配置将实时生成并显示在这里...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveConfig()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 指数选择弹窗 -->
+    <div class="modal-overlay" id="indexSelectModal">
+        <div class="modal index-select-modal">
+            <div class="modal-header">
+                <div class="modal-title">选择指数</div>
+                <button class="modal-close" onclick="closeIndexSelectModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="index-search">
+                    <input type="text" placeholder="搜索指数代码或名称..." id="indexSearchInput">
+                </div>
+                <div class="index-select-list" id="indexSelectList">
+                    <div class="index-select-item">
+                        <input type="checkbox" id="idx-000001">
+                        <div class="index-info">
+                            <div class="index-code">000001.SH - 上证指数</div>
+                        </div>
+                    </div>
+                    <div class="index-select-item">
+                        <input type="checkbox" id="idx-000300">
+                        <div class="index-info">
+                            <div class="index-code">000300.SH - 沪深300</div>
+                        </div>
+                    </div>
+                    <div class="index-select-item">
+                        <input type="checkbox" id="idx-000905">
+                        <div class="index-info">
+                            <div class="index-code">000905.SH - 中证500</div>
+                        </div>
+                    </div>
+                    <div class="index-select-item">
+                        <input type="checkbox" id="idx-399006">
+                        <div class="index-info">
+                            <div class="index-code">399006.SZ - 创业板指</div>
+                        </div>
+                    </div>
+                    <div class="index-select-item">
+                        <input type="checkbox" id="idx-000016">
+                        <div class="index-info">
+                            <div class="index-code">000016.SH - 上证50</div>
+                        </div>
+                    </div>
+                    <div class="index-select-item">
+                        <input type="checkbox" id="idx-000688">
+                        <div class="index-info">
+                            <div class="index-code">000688.SH - 科创50</div>
+                        </div>
+                    </div>
+                    <div class="index-select-item">
+                        <input type="checkbox" id="idx-399001">
+                        <div class="index-info">
+                            <div class="index-code">399001.SZ - 深证成指</div>
+                        </div>
+                    </div>
+                    <div class="index-select-item">
+                        <input type="checkbox" id="idx-399005">
+                        <div class="index-info">
+                            <div class="index-code">399005.SZ - 中小板指</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeIndexSelectModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmIndexSelection()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 打开新增配置弹窗
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = '新增配置';
+            document.getElementById('configModal').classList.add('show');
+            resetForm();
+        }
+
+        // 打开编辑配置弹窗
+        function openEditModal(id) {
+            document.getElementById('modalTitle').textContent = '编辑配置';
+            document.getElementById('configModal').classList.add('show');
+            // 这里应该加载配置数据
+            // loadConfigData(id);
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('configModal').classList.remove('show');
+        }
+
+        // 配置类型改变时的处理
+        function onConfigTypeChange() {
+            const configType = document.getElementById('formConfigType').value;
+            const cardsContainer = document.getElementById('configContentCards');
+            
+            // 清空现有卡片
+            cardsContainer.innerHTML = '';
+            
+            if (!configType) {
+                updateJsonPreview();
+                return;
+            }
+
+            // 根据配置类型生成对应的表单卡片
+            if (configType === 'dashboard_index_overview') {
+                renderDashboardIndexOverviewCard();
+            } else if (configType === 'index_daily_query' || configType === 'index_weekly_query' || 
+                       configType === 'index_dailybasic_query' || configType === 'index_global_query' || 
+                       configType === 'index_factor_query' || configType === 'sw_daily_query') {
+                renderQueryConfigCard(configType);
+            } else if (configType === 'index_sync_settings') {
+                renderSyncSettingsCard();
+            }
+            
+            updateJsonPreview();
+        }
+
+        // 渲染看板指数概览配置卡片
+        function renderDashboardIndexOverviewCard() {
+            const cardsContainer = document.getElementById('configContentCards');
+            cardsContainer.innerHTML = `
+                <div class="form-card">
+                    <div class="form-card-title">指数列表配置</div>
+                    <div class="form-card-content">
+                        <div class="index-select-section">
+                            <label class="form-label">已选指数（可拖拽排序）</label>
+                            <div class="index-list" id="selectedIndexList">
+                                <div class="index-item" data-code="000001.SH">
+                                    <span class="drag-handle">☰</span>
+                                    <div class="index-info">
+                                        <div class="index-code">000001.SH</div>
+                                        <div class="index-name">上证指数</div>
+                                    </div>
+                                    <button class="remove-btn" onclick="removeIndex('000001.SH')">删除</button>
+                                </div>
+                            </div>
+                            <button class="add-index-btn" onclick="openIndexSelectModal()">+ 添加指数</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-card">
+                    <div class="form-card-title">显示选项</div>
+                    <div class="form-card-content">
+                        <div class="display-options">
+                            <div class="option-item">
+                                <input type="checkbox" id="showVolume" checked onchange="updateJsonPreview()">
+                                <label for="showVolume">显示成交量</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="showTurnover" checked onchange="updateJsonPreview()">
+                                <label for="showTurnover">显示成交额</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="showPe" checked onchange="updateJsonPreview()">
+                                <label for="showPe">显示PE分位数</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="showPb" checked onchange="updateJsonPreview()">
+                                <label for="showPb">显示PB分位数</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="showYtd" checked onchange="updateJsonPreview()">
+                                <label for="showYtd">显示年初至今涨跌幅</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染查询配置卡片
+        function renderQueryConfigCard(configType) {
+            const cardsContainer = document.getElementById('configContentCards');
+            const typeName = {
+                'index_daily_query': '指数日线查询',
+                'index_weekly_query': '指数周线查询',
+                'index_dailybasic_query': '大盘指数每日指标查询',
+                'index_global_query': '国际指数查询',
+                'index_factor_query': '指数技术因子查询',
+                'sw_daily_query': '申万行业日线查询'
+            }[configType] || '查询配置';
+            
+            cardsContainer.innerHTML = `
+                <div class="form-card">
+                    <div class="form-card-title">${typeName}配置</div>
+                    <div class="form-card-content">
+                        <div class="form-group">
+                            <label class="form-label">默认指数代码（多个用逗号分隔）</label>
+                            <input type="text" class="form-input" id="defaultTsCodes" placeholder="000001.SH,000300.SH" oninput="updateJsonPreview()">
+                            <div class="form-help">留空表示不设置默认指数</div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">起始日期偏移（天数）</label>
+                                <input type="number" class="form-input" id="startDays" value="30" oninput="updateJsonPreview()">
+                                <div class="form-help">相对于今天的偏移天数，负数表示过去</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">结束日期偏移（天数）</label>
+                                <input type="number" class="form-input" id="endDays" value="0" oninput="updateJsonPreview()">
+                                <div class="form-help">0表示今天</div>
+                            </div>
+                        </div>
+                        ${configType === 'index_factor_query' ? `
+                        <div class="form-group">
+                            <label class="form-label">默认交易日期（可选）</label>
+                            <input type="date" class="form-input" id="defaultTradeDate" onchange="updateJsonPreview()">
+                            <div class="form-help">格式：YYYY-MM-DD</div>
+                        </div>
+                        ` : ''}
+                        ${configType !== 'index_dailybasic_query' && configType !== 'index_global_query' && configType !== 'index_factor_query' && configType !== 'sw_daily_query' ? `
+                        <div class="form-group">
+                            <label class="form-label">默认查询条数</label>
+                            <input type="number" class="form-input" id="defaultLimit" value="1000" oninput="updateJsonPreview()">
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染同步设置配置卡片
+        function renderSyncSettingsCard() {
+            const cardsContainer = document.getElementById('configContentCards');
+            cardsContainer.innerHTML = `
+                <div class="form-card">
+                    <div class="form-card-title">同步设置配置</div>
+                    <div class="form-card-content">
+                        <div class="form-group">
+                            <div class="option-item">
+                                <input type="checkbox" id="autoSync" onchange="updateJsonPreview()">
+                                <label for="autoSync">自动同步</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">同步间隔（秒）</label>
+                            <input type="number" class="form-input" id="syncInterval" value="3600" oninput="updateJsonPreview()">
+                            <div class="form-help">自动同步的时间间隔</div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">默认起始日期偏移（天数）</label>
+                                <input type="number" class="form-input" id="syncStartDays" value="365" oninput="updateJsonPreview()">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">默认结束日期偏移（天数）</label>
+                                <input type="number" class="form-input" id="syncEndDays" value="0" oninput="updateJsonPreview()">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">批量大小</label>
+                            <input type="number" class="form-input" id="batchSize" value="10" oninput="updateJsonPreview()">
+                            <div class="form-help">每次同步处理的指数数量</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 更新JSON预览
+        function updateJsonPreview() {
+            const configType = document.getElementById('formConfigType').value;
+            const previewEl = document.getElementById('jsonPreview');
+            
+            if (!configType) {
+                previewEl.textContent = '请选择配置类型后，填写表单内容，JSON配置将实时生成并显示在这里...';
+                previewEl.classList.add('empty');
+                return;
+            }
+
+            try {
+                const config = {
+                    module: document.getElementById('formModule').value || null,
+                    config_type: configType,
+                    config_key: document.getElementById('formConfigKey').value || 'default',
+                    description: document.getElementById('formDescription').value || null,
+                    is_default: document.getElementById('formIsDefault').checked,
+                    is_active: document.getElementById('formIsActive').checked,
+                    config_value: generateConfigValue(configType)
+                };
+
+                previewEl.textContent = JSON.stringify(config, null, 2);
+                previewEl.classList.remove('empty');
+            } catch (e) {
+                previewEl.textContent = '生成JSON配置时出错：' + e.message;
+                previewEl.classList.add('empty');
+            }
+        }
+
+        // 根据配置类型生成config_value
+        function generateConfigValue(configType) {
+            if (configType === 'dashboard_index_overview') {
+                const indexItems = Array.from(document.querySelectorAll('#selectedIndexList .index-item'));
+                const tsCodes = indexItems.map(item => item.getAttribute('data-code')).filter(Boolean);
+                const sortOrder = {};
+                tsCodes.forEach((code, index) => {
+                    sortOrder[code] = index + 1;
+                });
+                
+                return {
+                    ts_codes: tsCodes,
+                    sort_order: sortOrder,
+                    display_options: {
+                        show_volume: document.getElementById('showVolume')?.checked || false,
+                        show_turnover: document.getElementById('showTurnover')?.checked || false,
+                        show_pe: document.getElementById('showPe')?.checked || false,
+                        show_pb: document.getElementById('showPb')?.checked || false,
+                        show_ytd: document.getElementById('showYtd')?.checked || false
+                    }
+                };
+            } else if (configType === 'index_daily_query' || configType === 'index_weekly_query') {
+                const tsCodesStr = document.getElementById('defaultTsCodes')?.value || '';
+                const tsCodes = tsCodesStr.split(',').map(s => s.trim()).filter(Boolean);
+                
+                return {
+                    default_ts_codes: tsCodes,
+                    default_date_range: {
+                        start_days: parseInt(document.getElementById('startDays')?.value || '30'),
+                        end_days: parseInt(document.getElementById('endDays')?.value || '0')
+                    },
+                    default_limit: parseInt(document.getElementById('defaultLimit')?.value || '1000')
+                };
+            } else if (configType === 'index_dailybasic_query' || configType === 'index_global_query' || configType === 'sw_daily_query') {
+                const tsCodesStr = document.getElementById('defaultTsCodes')?.value || '';
+                const tsCodes = tsCodesStr.split(',').map(s => s.trim()).filter(Boolean);
+                
+                return {
+                    default_ts_codes: tsCodes,
+                    default_date_range: {
+                        start_days: parseInt(document.getElementById('startDays')?.value || '30'),
+                        end_days: parseInt(document.getElementById('endDays')?.value || '0')
+                    }
+                };
+            } else if (configType === 'index_factor_query') {
+                const tsCodesStr = document.getElementById('defaultTsCodes')?.value || '';
+                const tsCodes = tsCodesStr.split(',').map(s => s.trim()).filter(Boolean);
+                const tradeDate = document.getElementById('defaultTradeDate')?.value || null;
+                
+                return {
+                    default_ts_codes: tsCodes,
+                    default_trade_date: tradeDate,
+                    default_date_range: {
+                        start_days: parseInt(document.getElementById('startDays')?.value || '30'),
+                        end_days: parseInt(document.getElementById('endDays')?.value || '0')
+                    }
+                };
+            } else if (configType === 'index_sync_settings') {
+                return {
+                    auto_sync: document.getElementById('autoSync')?.checked || false,
+                    sync_interval: parseInt(document.getElementById('syncInterval')?.value || '3600'),
+                    default_date_range: {
+                        start_days: parseInt(document.getElementById('syncStartDays')?.value || '365'),
+                        end_days: parseInt(document.getElementById('syncEndDays')?.value || '0')
+                    },
+                    batch_size: parseInt(document.getElementById('batchSize')?.value || '10')
+                };
+            }
+            
+            return {};
+        }
+
+        // 打开指数选择弹窗
+        function openIndexSelectModal() {
+            document.getElementById('indexSelectModal').classList.add('show');
+        }
+
+        // 关闭指数选择弹窗
+        function closeIndexSelectModal() {
+            document.getElementById('indexSelectModal').classList.remove('show');
+        }
+
+        // 确认指数选择
+        function confirmIndexSelection() {
+            const checkboxes = document.querySelectorAll('#indexSelectList input[type="checkbox"]:checked');
+            const selectedIndexList = document.getElementById('selectedIndexList');
+            
+            checkboxes.forEach(checkbox => {
+                const code = checkbox.id.replace('idx-', '');
+                const codeParts = code.match(/^(\d{6})\.(SH|SZ)$/);
+                if (codeParts) {
+                    const fullCode = codeParts[1] + '.' + codeParts[2];
+                    const name = checkbox.closest('.index-select-item').querySelector('.index-code').textContent.split(' - ')[1];
+                    
+                    // 检查是否已存在
+                    if (!selectedIndexList.querySelector(`[data-code="${fullCode}"]`)) {
+                        const item = document.createElement('div');
+                        item.className = 'index-item';
+                        item.setAttribute('data-code', fullCode);
+                        item.innerHTML = `
+                            <span class="drag-handle">☰</span>
+                            <div class="index-info">
+                                <div class="index-code">${fullCode}</div>
+                                <div class="index-name">${name}</div>
+                            </div>
+                            <button class="remove-btn" onclick="removeIndex('${fullCode}')">删除</button>
+                        `;
+                        selectedIndexList.appendChild(item);
+                    }
+                }
+            });
+            
+            // 重置复选框
+            checkboxes.forEach(cb => cb.checked = false);
+            closeIndexSelectModal();
+            updateJsonPreview();
+        }
+
+        // 删除指数
+        function removeIndex(code) {
+            const item = document.querySelector(`#selectedIndexList [data-code="${code}"]`);
+            if (item) {
+                item.remove();
+                updateJsonPreview();
+            }
+        }
+
+        // 删除配置
+        function deleteConfig(id) {
+            if (confirm('确定要删除此配置吗？')) {
+                console.log('Delete config:', id);
+            }
+        }
+
+        // 保存配置
+        function saveConfig() {
+            const configType = document.getElementById('formConfigType').value;
+            if (!configType) {
+                alert('请选择配置类型');
+                return;
+            }
+            
+            const config = {
+                module: document.getElementById('formModule').value || null,
+                config_type: configType,
+                config_key: document.getElementById('formConfigKey').value || 'default',
+                description: document.getElementById('formDescription').value || null,
+                is_default: document.getElementById('formIsDefault').checked,
+                is_active: document.getElementById('formIsActive').checked,
+                config_value: generateConfigValue(configType)
+            };
+            
+            console.log('保存配置:', config);
+            alert('配置已保存（实际项目中应调用API保存）');
+            closeModal();
+        }
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('formModule').value = '';
+            document.getElementById('formConfigType').value = '';
+            document.getElementById('formConfigKey').value = 'default';
+            document.getElementById('formDescription').value = '';
+            document.getElementById('formIsDefault').checked = false;
+            document.getElementById('formIsActive').checked = true;
+            document.getElementById('configContentCards').innerHTML = '';
+            updateJsonPreview();
+        }
+
+        // 点击遮罩层关闭弹窗
+        document.getElementById('configModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        document.getElementById('indexSelectModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeIndexSelectModal();
+            }
+        });
+    </script>
+</body>
+</html>
+

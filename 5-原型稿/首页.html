@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A股决策启动页 (A-Share Decision Home) - 航融金融平台</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --error-color: #ff4d4f;
+            --text-color: #333;
+            --text-secondary: #666;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --up-color: #ff4d4f; /* A股红涨 */
+            --down-color: #52c41a; /* A股绿跌 */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Module 1: Market Environment Snapshot */
+        .hero-section {
+            background: linear-gradient(135deg, #001529 0%, #003a8c 100%);
+            border-radius: 16px;
+            padding: 32px 48px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 58, 140, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+        }
+
+        .hero-content h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: rgba(255,255,255,0.8);
+            font-weight: 400;
+        }
+
+        .hero-main-status {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .phase-badge {
+            font-size: 16px;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            vertical-align: middle;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .hero-metrics {
+            display: flex;
+            gap: 40px;
+        }
+
+        .hero-metric-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .hero-cta {
+            z-index: 1;
+            text-align: right;
+        }
+
+        .cta-button {
+            background: #1890ff;
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            background: #40a9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(24, 144, 255, 0.5);
+        }
+
+        .scope-tag {
+            margin-top: 12px;
+            display: inline-block;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* Module: Core Index Board */
+        .index-board-section {
+            margin-bottom: 32px;
+        }
+        
+        .index-board-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+        }
+
+        .index-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid #f0f0f0;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .index-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-color: #d9d9d9;
+            transform: translateY(-2px);
+        }
+
+        .index-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 2px;
+        }
+
+        .index-code {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .index-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+
+        .index-price {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .index-change {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .index-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .tag-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .tag-hot { background: #fff1f0; color: #cf1322; border: 1px solid #ffa39e; }
+        .tag-cold { background: #f6ffed; color: #389e0d; border: 1px solid #b7eb8f; }
+        .tag-blue { background: #e6f7ff; color: #096dd9; border: 1px solid #91d5ff; }
+
+        /* Section Headers */
+        .section-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1f1f1f;
+        }
+        
+        .section-header::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 18px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        /* Module 2: Key Constraint Signals */
+        .constraints-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .constraint-card {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #f0f0f0;
+            transition: all 0.2s;
+            cursor: pointer;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .constraint-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-color: #d9d9d9;
+        }
+
+        .constraint-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .constraint-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .constraint-arrow {
+            font-size: 18px;
+        }
+
+        .arrow-up { color: var(--up-color); } 
+        .arrow-down { color: var(--down-color); }
+        .arrow-flat { color: var(--warning-color); }
+
+        .constraint-desc {
+            font-size: 12px;
+            color: #666;
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px dashed #f0f0f0;
+            line-height: 1.4;
+        }
+        
+        .constraint-implication {
+            color: #1890ff;
+            font-weight: 500;
+        }
+
+        /* Module 3 & 4 Container */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        /* Module 3: Actionable Markets */
+        .participation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .participation-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid transparent;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .participation-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .part-status {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .part-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .status-check { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        .status-warn { background: #fffbe6; color: #faad14; border: 1px solid #ffe58f; }
+
+        .part-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .part-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .part-action {
+            color: var(--primary-color);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Module 4: Watchlist */
+        .watchlist-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+
+        .watchlist-tabs {
+            display: flex;
+            background: #fafafa;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 14px;
+            cursor: pointer;
+            color: #666;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-item.active {
+            color: #1890ff;
+            background: white;
+            border-bottom-color: #1890ff;
+            font-weight: 500;
+        }
+
+        .watchlist-content {
+            padding: 0 20px 20px 20px;
+        }
+
+        .watchlist-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .watchlist-item:last-child {
+            border-bottom: none;
+        }
+
+        .ticker-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ticker-symbol {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .ticker-name {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .ticker-price {
+            text-align: right;
+        }
+
+        .price-val {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .price-change {
+            font-size: 12px;
+        }
+
+        .color-up { color: var(--up-color); }
+        .color-down { color: var(--down-color); }
+
+        .anchor-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+        }
+        
+        .anchor-item span:first-child {
+            color: #999;
+            margin-right: 4px;
+        }
+
+        /* Module 5: Alerts */
+        .alert-bar {
+            background: #e6f7ff;
+            border: 1px solid #91d5ff;
+            color: #0050b3;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .alert-icon {
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 模块一：A股市场环境快照 -->
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1>当前市场环境（A股 Market Regime）</h1>
+                <div class="hero-main-status">
+                    Phase 3 | 结构分化期
+                    <span class="phase-badge" style="background: rgba(24, 144, 255, 0.3); border-color: #1890ff;">Dispersion</span>
+                </div>
+                <div class="hero-metrics">
+                    <div class="hero-metric-item">
+                        <span class="metric-label">宏观状态</span>
+                        <span class="metric-value">中性偏松 (Neutral+)</span>
+                    </div>
+                    <div class="hero-metric-item">
+                        <span class="metric-label">环境许可度</span>
+                        <span class="metric-value" style="color: #faad14">中 (Medium)</span>
+                    </div>
+                    <div class="hero-metric-item">
+                        <span class="metric-label">建议风险敞口</span>
+                        <span class="metric-value">≤ 50%</span>
+                    </div>
+                    <div class="hero-metric-item">
+                        <span class="metric-label">适用市场</span>
+                        <span class="metric-value" style="font-size: 16px; margin-top: 4px;">A股为主 (China A-Share Focus)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-cta">
+                <a href="市场联动雷达.html" class="cta-button">
+                    进入市场总览 
+                    <span style="font-size: 14px; display: block; font-weight: 400; margin-top: 4px; opacity: 0.9;">Macro Linkage Radar →</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 模块：A股指数快照 (Core Index Board) -->
+        <div class="index-board-section">
+            <div class="section-header">A股指数快照 (Core Index Board)</div>
+            <div class="index-board-grid">
+                <!-- 上证指数 -->
+                <div class="index-card">
+                    <div class="index-name">上证指数</div>
+                    <div class="index-code">000001.SH</div>
+                    <div class="index-price-row">
+                        <div class="index-price color-up">2,910.22</div>
+                        <div class="index-change color-up">+0.45%</div>
+                    </div>
+                    <div class="index-tags">
+                        <span class="tag-badge tag-blue">权重护盘</span>
+                        <span class="tag-badge">放量</span>
+                    </div>
+                </div>
+                <!-- 深证成指 -->
+                <div class="index-card">
+                    <div class="index-name">深证成指</div>
+                    <div class="index-code">399001.SZ</div>
+                    <div class="index-price-row">
+                        <div class="index-price color-down">8,902.33</div>
+                        <div class="index-change color-down">-0.12%</div>
+                    </div>
+                    <div class="index-tags">
+                        <span class="tag-badge">分化</span>
+                        <span class="tag-badge">缩量</span>
+                    </div>
+                </div>
+                <!-- 创业板指 -->
+                <div class="index-card">
+                    <div class="index-name">创业板指</div>
+                    <div class="index-code">399006.SZ</div>
+                    <div class="index-price-row">
+                        <div class="index-price color-down">1,732.50</div>
+                        <div class="index-change color-down">-0.68%</div>
+                    </div>
+                    <div class="index-tags">
+                        <span class="tag-badge tag-hot">成长承压</span>
+                        <span class="tag-badge">弱势</span>
+                    </div>
+                </div>
+                <!-- 沪深300 -->
+                <div class="index-card">
+                    <div class="index-name">沪深300</div>
+                    <div class="index-code">000300.SH</div>
+                    <div class="index-price-row">
+                        <div class="index-price color-up">3,350.15</div>
+                        <div class="index-change color-up">+0.22%</div>
+                    </div>
+                    <div class="index-tags">
+                        <span class="tag-badge tag-blue">价值防御</span>
+                    </div>
+                </div>
+                <!-- 中证1000 -->
+                <div class="index-card">
+                    <div class="index-name">中证1000</div>
+                    <div class="index-code">000852.SH</div>
+                    <div class="index-price-row">
+                        <div class="index-price color-up">5,210.88</div>
+                        <div class="index-change color-up">+1.10%</div>
+                    </div>
+                    <div class="index-tags">
+                        <span class="tag-badge tag-hot">普涨</span>
+                        <span class="tag-badge tag-hot">活跃</span>
+                    </div>
+                </div>
+                <!-- 科创50 -->
+                <div class="index-card">
+                    <div class="index-name">科创50</div>
+                    <div class="index-code">000688.SH</div>
+                    <div class="index-price-row">
+                        <div class="index-price color-down">780.45</div>
+                        <div class="index-change color-down">-0.35%</div>
+                    </div>
+                    <div class="index-tags">
+                        <span class="tag-badge">半导体弱</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模块二：关键约束信号 (对A股定价的解释) -->
+        <div class="section-header">关键约束信号 (Key Constraints) - A股定价口径</div>
+        <div class="constraints-grid">
+            <div class="constraint-card">
+                <div class="constraint-title">Rates 利率</div>
+                <div class="constraint-value">
+                    短松长稳
+                    <span class="constraint-arrow arrow-down">↘</span>
+                </div>
+                <div class="constraint-desc">
+                    资金面宽松、长端稳定
+                    <br><span class="constraint-implication">→ 对 A 股估值偏友好</span>
+                </div>
+            </div>
+            <div class="constraint-card">
+                <div class="constraint-title">Liquidity 流动性</div>
+                <div class="constraint-value">
+                    宽币/紧信
+                    <span class="constraint-arrow arrow-flat">→</span>
+                </div>
+                <div class="constraint-desc">
+                    资金淤积、信用未修复
+                    <br><span class="constraint-implication">→ A股偏结构行情，不易普涨</span>
+                </div>
+            </div>
+            <div class="constraint-card">
+                <div class="constraint-title">FX 外汇</div>
+                <div class="constraint-value">
+                    美元偏强
+                    <span class="constraint-arrow arrow-up">↗</span>
+                </div>
+                <div class="constraint-desc">
+                    输入型压力上行
+                    <br><span class="constraint-implication">→ 对外资风险偏好偏压制</span>
+                </div>
+            </div>
+            <div class="constraint-card">
+                <div class="constraint-title">Risk 风险</div>
+                <div class="constraint-value">
+                    波动低位
+                    <span class="constraint-arrow arrow-down">↘</span>
+                </div>
+                <div class="constraint-desc">
+                    风险定价偏安全
+                    <br><span class="constraint-implication">→ 下行风险可控，防结构拥挤</span>
+                </div>
+            </div>
+            <div class="constraint-card">
+                <div class="constraint-title">Structure 结构</div>
+                <div class="constraint-value">
+                    集中度高
+                    <span class="constraint-arrow arrow-up">↗</span>
+                </div>
+                <div class="constraint-desc">
+                    抱团明显、扩散不足 (0.62)
+                    <br><span class="constraint-implication">→ 指数上行依赖权重/核心龙头</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- 模块三：当前可参与方向 (A-Share Actionable Focus) -->
+            <div>
+                <div class="section-header">当前可参与方向 (A-Share Actionable Focus)</div>
+                <div class="participation-list">
+                    <!-- 指数/风格 -->
+                    <div class="participation-card" style="border-left-color: #52c41a;">
+                        <div class="part-status">
+                            <div class="part-icon status-check">✔</div>
+                            <div class="part-info">
+                                <h3>A股 · 指数/风格 (Index & Style)</h3>
+                                <p>结构性机会为主：偏强赛道 + 低位补涨跟踪</p>
+                            </div>
+                        </div>
+                        <div class="part-action">进入风格雷达 →</div>
+                    </div>
+                    
+                    <!-- 行业轮动 -->
+                    <div class="participation-card" style="border-left-color: #52c41a;">
+                        <div class="part-status">
+                            <div class="part-icon status-check">✔</div>
+                            <div class="part-info">
+                                <h3>A股 · 行业轮动 (Sector Rotation)</h3>
+                                <p>关注高景气细分 + 政策催化方向</p>
+                            </div>
+                        </div>
+                        <div class="part-action">进入行业热力图 →</div>
+                    </div>
+
+                    <!-- 情绪/投机 -->
+                    <div class="participation-card" style="border-left-color: #faad14;">
+                        <div class="part-status">
+                            <div class="part-icon status-warn">⚠</div>
+                            <div class="part-info">
+                                <h3>A股 · 情绪/投机 (Sentiment)</h3>
+                                <p>连板高度/打板回撤风险，谨慎参与</p>
+                            </div>
+                        </div>
+                        <div class="part-action">进入情绪监控 →</div>
+                    </div>
+                </div>
+
+                <!-- 模块五：A股结构异动 -->
+                <div class="alert-bar">
+                    <span class="alert-icon">⚡</span>
+                    <div>
+                        <strong>A股结构异动提醒：</strong>
+                        <span>结构扩散指数快速上行 (0.45 → 0.62)</span>
+                        <div style="font-size: 12px; color: #666; margin-top: 2px;">关注：低位补涨 / 行业扩散改善 / 量能是否跟随</div>
+                    </div>
+                    <a href="#" style="margin-left: auto; font-size: 12px;">查看异动详情 →</a>
+                </div>
+            </div>
+
+            <!-- 模块四：我的关注 (A股 Watchlist) -->
+            <div>
+                <div class="section-header">
+                    我的关注 (A股 Watchlist)
+                    <span style="font-size: 12px; color: #1890ff; margin-left: auto; cursor: pointer;">Manage</span>
+                </div>
+                <div class="watchlist-card">
+                    <div class="watchlist-tabs">
+                        <div class="tab-item active">A股 (Default)</div>
+                        <div class="tab-item">全球 (Global)</div>
+                    </div>
+                    <div class="anchor-row">
+                        <div class="anchor-item"><span>上证:</span> <span class="color-up">+0.45%</span></div>
+                        <div class="anchor-item"><span>创业板:</span> <span class="color-down">-0.68%</span></div>
+                        <div class="anchor-item"><span>沪深300:</span> <span class="color-up">+0.22%</span></div>
+                    </div>
+                    <div class="watchlist-content">
+                        <div class="watchlist-item">
+                            <div class="ticker-info">
+                                <span class="ticker-symbol">510300.SH</span>
+                                <span class="ticker-name">沪深300ETF</span>
+                            </div>
+                            <div class="ticker-price">
+                                <div class="price-val">3.350</div>
+                                <div class="price-change color-up">+0.22%</div>
+                            </div>
+                        </div>
+                        <div class="watchlist-item">
+                            <div class="ticker-info">
+                                <span class="ticker-symbol">512100.SH</span>
+                                <span class="ticker-name">中证1000ETF</span>
+                            </div>
+                            <div class="ticker-price">
+                                <div class="price-val">2.210</div>
+                                <div class="price-change color-up">+1.15%</div>
+                            </div>
+                        </div>
+                        <div class="watchlist-item">
+                            <div class="ticker-info">
+                                <span class="ticker-symbol">588000.SH</span>
+                                <span class="ticker-name">科创50ETF</span>
+                            </div>
+                            <div class="ticker-price">
+                                <div class="price-val">0.782</div>
+                                <div class="price-change color-down">-0.30%</div>
+                            </div>
+                        </div>
+                        <div class="watchlist-item">
+                            <div class="ticker-info">
+                                <span class="ticker-symbol">601888.SH</span>
+                                <span class="ticker-name">中国中免</span>
+                            </div>
+                            <div class="ticker-price">
+                                <div class="price-val">78.50</div>
+                                <div class="price-change color-down">-1.20%</div>
+                            </div>
+                        </div>
+                        <div class="watchlist-item">
+                            <div class="ticker-info">
+                                <span class="ticker-symbol">600519.SH</span>
+                                <span class="ticker-name">贵州茅台</span>
+                            </div>
+                            <div class="ticker-price">
+                                <div class="price-val">1650.00</div>
+                                <div class="price-change color-up">+0.10%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple interactions for demo purposes
+        document.querySelectorAll('.index-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const name = card.querySelector('.index-name').innerText;
+                alert(`即将进入 ${name} 指数详情页...`);
+            });
+        });
+
+        document.querySelectorAll('.participation-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const title = card.querySelector('h3').innerText;
+                alert(`即将进入 ${title} 专属页面...`);
+            });
+        });
+        
+        document.querySelectorAll('.tab-item').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                if(tab.innerText.includes('全球')) {
+                    alert('切换至全球资产视图（演示）');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

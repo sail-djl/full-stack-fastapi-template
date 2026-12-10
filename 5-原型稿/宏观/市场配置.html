@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统配置 - 市场配置 (System Config - Market)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --text-color: #333;
+            --bg-color: #f0f2f5;
+            --card-bg: #fff;
+            --border-color: #e8e8e8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: #001529;
+            color: #fff;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .header-actions button {
+            background: var(--primary-color);
+            border: none;
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .header-actions button:hover {
+            background: #40a9ff;
+        }
+
+        .header-actions button.secondary {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-right: 12px;
+        }
+
+        .header-actions button.secondary:hover {
+            border-color: #fff;
+            color: #fff;
+        }
+
+        /* Layout */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background: #fff;
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            padding: 16px 0;
+        }
+
+        .nav-group-title {
+            padding: 8px 24px;
+            color: #999;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            color: #666;
+            transition: all 0.2s;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: #f6f8fa;
+            color: var(--primary-color);
+        }
+
+        .nav-item.active {
+            background: #e6f7ff;
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .nav-item .icon {
+            margin-right: 10px;
+            width: 16px;
+            text-align: center;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 24px 40px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .config-section {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-tag {
+            font-size: 12px;
+            background: #f0f2f5;
+            color: #666;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: normal;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-sub-label {
+            font-size: 12px;
+            color: #999;
+            margin-left: 8px;
+            font-weight: normal;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(24,144,255, 0.2);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            font-family: monospace;
+            line-height: 1.5;
+        }
+
+        /* Grid for Cards */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .mini-card {
+            border: 1px solid #f0f0f0;
+            padding: 16px;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+
+        .mini-card-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .status-badge {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        /* JSON Preview */
+        .json-preview {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 16px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre;
+            overflow-x: auto;
+            margin-top: 12px;
+        }
+
+        /* Table */
+        .simple-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .simple-table th {
+            text-align: left;
+            padding: 12px;
+            background: #fafafa;
+            border-bottom: 1px solid #e8e8e8;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .simple-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e8e8e8;
+            color: #333;
+        }
+
+        .simple-table tr:last-child td {
+            border-bottom: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div style="display: flex; align-items: center;">
+            <div style="font-size: 24px; margin-right: 12px;">⚙️</div>
+            <div>
+                <h1>系统配置中心</h1>
+                <div style="font-size: 12px; opacity: 0.8; font-weight: normal;">System Configuration Center</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="secondary" onclick="window.location.href='市场联动雷达.html'">← 返回雷达看板</button>
+            <button class="secondary" onclick="resetConfig()">重置 (Reset)</button>
+            <button onclick="saveConfig()">保存配置 (Save)</button>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="nav-group-title">市场配置 (MARKET)</div>
+            <div class="nav-item active" onclick="scrollToSection('market-def')">
+                <span class="icon">1</span> 市场定义
+            </div>
+            <div class="nav-item" onclick="scrollToSection('phase-def')">
+                <span class="icon">2</span> Phase 定义
+            </div>
+            <div class="nav-item" onclick="scrollToSection('constraint-def')">
+                <span class="icon">3</span> 约束维度定义
+            </div>
+            <div class="nav-item" onclick="scrollToSection('indicator-map')">
+                <span class="icon">4</span> 指标映射规则
+            </div>
+            <div class="nav-item" onclick="scrollToSection('env-perm')">
+                <span class="icon">5</span> 环境许可度规则
+            </div>
+            <div class="nav-item" onclick="scrollToSection('copy-tmpl')">
+                <span class="icon">6</span> 文案模板
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content" id="contentArea">
+            
+            <!-- 1. 市场定义 -->
+            <div id="market-def" class="config-section">
+                <div class="section-title">
+                    1. 市场定义 (Market Definition)
+                    <span class="section-tag">Scope & Calendar</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">启用市场范围 <span class="form-sub-label">系统将为选中的市场生成独立的雷达监控页</span></label>
+                    <div style="display: flex; gap: 16px; margin-top: 8px;">
+                        <label><input type="checkbox" checked disabled> A股 (CN_A)</label>
+                        <label><input type="checkbox"> 美股 (US)</label>
+                        <label><input type="checkbox"> 外汇 (FX)</label>
+                        <label><input type="checkbox"> 加密货币 (Crypto)</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">默认指数锚点 <span class="form-sub-label">用于首页指数快照 (逗号分隔)</span></label>
+                    <input type="text" class="form-control" value="000001.SH, 399006.SZ, 000300.SH">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">交易日历源 <span class="form-sub-label">API Code</span></label>
+                    <select class="form-control" style="width: 300px;">
+                        <option value="SSE">SSE (上交所)</option>
+                        <option value="SZSE">SZSE (深交所)</option>
+                        <option value="NYSE">NYSE (纽交所)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 2. Phase 定义 -->
+            <div id="phase-def" class="config-section">
+                <div class="section-title">
+                    2. Phase 定义 (Phase Definition)
+                    <span class="section-tag">Market Regime</span>
+                </div>
+                <p style="color: #666; margin-bottom: 16px; font-size: 13px;">
+                    定义市场的四个核心阶段，用于解决“当前是哪个阶段”的问题。
+                </p>
+                <div class="grid-cards">
+                    <div class="mini-card" style="border-left: 4px solid #ff4d4f;">
+                        <div class="mini-card-header">P1 | 政策底 / 恐慌</div>
+                        <div style="font-size: 12px; color: #666;">Risk High, Structure Low</div>
+                        <div style="margin-top: 8px; font-size: 13px;">特征：风险高、结构差、波动大。常见于政策托底但市场未企稳。</div>
+                    </div>
+                    <div class="mini-card" style="border-left: 4px solid #faad14;">
+                        <div class="mini-card-header">P2 | 流动性修复</div>
+                        <div style="font-size: 12px; color: #666;">Liquidity High, Structure Flat</div>
+                        <div style="margin-top: 8px; font-size: 13px;">特征：流动性宽、风险偏好低。利率下行驱动估值修复。</div>
+                    </div>
+                    <div class="mini-card" style="border-left: 4px solid #1890ff;">
+                        <div class="mini-card-header">P3 | 结构分化</div>
+                        <div style="font-size: 12px; color: #666;">Structure High, Risk Stable</div>
+                        <div style="margin-top: 8px; font-size: 13px;">特征：总量稳、结构强。部分板块持续新高，指数震荡。</div>
+                    </div>
+                    <div class="mini-card" style="border-left: 4px solid #52c41a;">
+                        <div class="mini-card-header">P4 | 扩散上行</div>
+                        <div style="font-size: 12px; color: #666;">Risk Good, Structure High</div>
+                        <div style="margin-top: 8px; font-size: 13px;">特征：赚钱效应好、广度高。成交量放大，普涨行情。</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 约束维度定义 -->
+            <div id="constraint-def" class="config-section">
+                <div class="section-title">
+                    3. 约束维度定义 (Constraints)
+                    <span class="section-tag">Radar Axes</span>
+                </div>
+                <table class="simple-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>中文名</th>
+                            <th>核心问题 (The Question)</th>
+                            <th>权重 (Default)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Rates</strong></td>
+                            <td>利率 / 资金成本</td>
+                            <td>现在资金贵不贵？(Cost of Capital)</td>
+                            <td>1.0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Liquidity</strong></td>
+                            <td>流动性 / 供需</td>
+                            <td>钱多不多？(Supply vs Demand)</td>
+                            <td>1.0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>FX</strong></td>
+                            <td>汇率 / 外部约束</td>
+                            <td>人民币汇率是否有压力？(External Pressure)</td>
+                            <td>0.8</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Inflation</strong></td>
+                            <td>通胀 / 购买力</td>
+                            <td>通胀起得来吗？(CPI/PPI Trend)</td>
+                            <td>0.8</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Risk</strong></td>
+                            <td>风险偏好</td>
+                            <td>大家敢不敢买？(Sentiment & Volatility)</td>
+                            <td>1.0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Structure</strong></td>
+                            <td>市场结构</td>
+                            <td>是普涨还是抱团？(Breadth & Correlation)</td>
+                            <td>1.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 4. 指标映射规则 -->
+            <div id="indicator-map" class="config-section">
+                <div class="section-title">
+                    4. 指标映射规则 (Mapping Rules)
+                    <span class="section-tag">Core Logic</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">规则配置 (JSON Editor) <span class="form-sub-label">定义：原始指标 → 状态 → 分数</span></label>
+                    <textarea class="form-control" style="height: 200px;">
+[
+  {
+    "dimension": "Liquidity",
+    "indicator": "DR007",
+    "rules": [
+      { "condition": "< 1.8%", "state": "Loose (宽松)", "score": 10 },
+      { "condition": "1.8% - 2.2%", "state": "Neutral (中性)", "score": 5 },
+      { "condition": "> 2.2%", "state": "Tight (紧缩)", "score": 0 }
+    ]
+  },
+  {
+    "dimension": "Structure",
+    "indicator": "Market_Breadth_MA20",
+    "rules": [
+      { "condition": "> 80%", "state": "Overheated (过热)", "score": 2 },
+      { "condition": "20% - 80%", "state": "Normal (正常)", "score": 8 },
+      { "condition": "< 20%", "state": "Oversold (超卖)", "score": 6 }
+    ]
+  }
+]</textarea>
+                    <div style="font-size: 12px; color: #999; margin-top: 8px;">
+                        * 这是一个简化的规则示例，实际引擎将解析此 JSON 进行计算。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. 环境许可度规则 -->
+            <div id="env-perm" class="config-section">
+                <div class="section-title">
+                    5. 环境许可度规则 (Permission Rules)
+                    <span class="section-tag">Position Sizing</span>
+                </div>
+                <div class="grid-cards">
+                    <div class="mini-card">
+                        <div class="mini-card-header">Low Tolerance (低容忍)</div>
+                        <div style="color: #ff4d4f; font-size: 18px; font-weight: bold;">Max 25%</div>
+                        <div style="font-size: 12px; color: #666; margin-top: 4px;">Scenario: P1 (Panic) or Risk &lt; 3</div>
+                    </div>
+                    <div class="mini-card">
+                        <div class="mini-card-header">Mid Tolerance (中容忍)</div>
+                        <div style="color: #faad14; font-size: 18px; font-weight: bold;">Max 50%</div>
+                        <div style="font-size: 12px; color: #666; margin-top: 4px;">Scenario: P2 (Rebound) or P3 (Dispersion)</div>
+                    </div>
+                    <div class="mini-card">
+                        <div class="mini-card-header">High Tolerance (高容忍)</div>
+                        <div style="color: #52c41a; font-size: 18px; font-weight: bold;">Max 75%+</div>
+                        <div style="font-size: 12px; color: #666; margin-top: 4px;">Scenario: P4 (Expansion) & Risk > 7</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. 文案模板 -->
+            <div id="copy-tmpl" class="config-section">
+                <div class="section-title">
+                    6. 文案模板 (Copywriting Templates)
+                    <span class="section-tag">UX Text</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">状态描述模板</label>
+                    <input type="text" class="form-control" value="当前市场处于 {Phase} 阶段，核心特征为 {Feature}。">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">A股影响解释模板</label>
+                    <input type="text" class="form-control" value="该状态通常对应 A 股 {Impact} 表现，建议 {Action}。">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">异动提醒模板</label>
+                    <input type="text" class="form-control" value="【系统提醒】{Dimension} 维度出现显著变化（{OldState} -> {NewState}）。">
+                </div>
+            </div>
+
+            <div style="height: 100px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Logic
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            const contentArea = document.getElementById('contentArea');
+            if (element && contentArea) {
+                contentArea.scrollTo({
+                    top: element.offsetTop - 24, // Adjust for padding
+                    behavior: 'smooth'
+                });
+
+                // Update Active State
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                // Find the clicked item and add active class (simple implementation)
+                // In a real app, we'd pass 'this' or use ID mapping
+                event.currentTarget.classList.add('active');
+            }
+        }
+
+        // Mock Save
+        function saveConfig() {
+            const btn = document.querySelector('.header-actions button:last-child');
+            const originalText = btn.innerText;
+            btn.innerText = '保存中...';
+            btn.style.opacity = '0.7';
+            
+            setTimeout(() => {
+                btn.innerText = '已保存 (Saved)';
+                btn.style.background = '#52c41a';
+                btn.style.opacity = '1';
+                
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            }, 800);
+        }
+
+        // Mock Reset
+        function resetConfig() {
+            if(confirm('确定要重置所有配置为默认值吗？')) {
+                alert('已重置为系统默认配置。');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

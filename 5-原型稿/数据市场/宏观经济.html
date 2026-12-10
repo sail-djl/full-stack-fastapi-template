@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宏观经济数据管理</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Tab 样式 */
+        .tabs-container {
+            background: white;
+            border-radius: 8px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 2px solid #f0f0f0;
+            background: #fafafa;
+            padding: 0 20px;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .tab-item {
+            padding: 16px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-size: 14px;
+            color: #666;
+            position: relative;
+        }
+
+        .tab-item:hover {
+            color: #1890ff;
+            background: rgba(24, 144, 255, 0.05);
+        }
+
+        .tab-item.active {
+            color: #1890ff;
+            border-bottom-color: #1890ff;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            padding: 24px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 搜索筛选区 */
+        .filter-section {
+            background: #fafafa;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-item input:focus,
+        .filter-item select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .filter-item input {
+            width: 200px;
+        }
+
+        .filter-item select {
+            width: 150px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 6px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #333;
+        }
+
+        .btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .btn-primary {
+            background: #1890ff;
+            border-color: #1890ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #40a9ff;
+            border-color: #40a9ff;
+        }
+
+        .btn-success {
+            background: #52c41a;
+            border-color: #52c41a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #73d13d;
+            border-color: #73d13d;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* 表格样式 */
+        .table-container {
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #fafafa;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #262626;
+            border-bottom: 1px solid #f0f0f0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #595959;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .positive {
+            color: #f5222d;
+        }
+
+        .negative {
+            color: #52c41a;
+        }
+
+        /* 操作列 */
+        .action-link {
+            color: #1890ff;
+            cursor: pointer;
+            margin: 0 8px;
+            text-decoration: none;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pagination-btn {
+            padding: 4px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-input {
+            width: 50px;
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-item {
+                width: 100%;
+            }
+
+            .filter-item input,
+            .filter-item select {
+                width: 100%;
+            }
+
+            .tabs-header {
+                overflow-x: auto;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 宏观经济数据管理</h1>
+            <p>Tushare Pro 宏观经济数据管理平台 · 数据同步 · 查询 · 导出</p>
+        </div>
+
+        <!-- Tab 容器 -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <div class="tab-item active" onclick="switchTab('shibor')">Shibor利率</div>
+                <div class="tab-item" onclick="switchTab('lpr')">LPR贷款基础利率</div>
+                <div class="tab-item" onclick="switchTab('gdp')">GDP数据</div>
+                <div class="tab-item" onclick="switchTab('cpi')">CPI居民消费价格指数</div>
+                <div class="tab-item" onclick="switchTab('ppi')">PPI工业生产者出厂价格指数</div>
+                <div class="tab-item" onclick="switchTab('money_supply')">货币供应量</div>
+                <div class="tab-item" onclick="switchTab('social_financing')">社融增量（月度）</div>
+                <div class="tab-item" onclick="switchTab('pmi')">采购经理人指数（PMI）</div>
+                <div class="tab-item" onclick="switchTab('us_yield_curve')">美国国债收益率曲线</div>
+                <div class="tab-item" onclick="switchTab('us_real_yield_curve')">美国国债实际收益率曲线</div>
+                <div class="tab-item" onclick="switchTab('us_treasury_bill')">美国短期国债利率</div>
+                <div class="tab-item" onclick="switchTab('us_long_term')">美国国债长期利率</div>
+                <div class="tab-item" onclick="switchTab('us_real_long_term_avg')">美国国债实际长期利率平均值</div>
+            </div>
+
+            <!-- Tab 1: Shibor利率 -->
+            <div id="tab-shibor" class="tab-content active">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>日期：</label>
+                        <input type="date" id="shibor-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="shibor-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="shibor-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('shibor')">查询</button>
+                        <button class="btn" onclick="resetFilter('shibor')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('shibor')">同步数据</button>
+                        <button class="btn" onclick="exportData('shibor')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>隔夜</th>
+                                    <th>1周</th>
+                                    <th>2周</th>
+                                    <th>1个月</th>
+                                    <th>3个月</th>
+                                    <th>6个月</th>
+                                    <th>9个月</th>
+                                    <th>1年</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right">2.5470</td>
+                                    <td class="text-right">2.6730</td>
+                                    <td class="text-right">2.6910</td>
+                                    <td class="text-right">2.6960</td>
+                                    <td class="text-right">2.9760</td>
+                                    <td class="text-right">3.2970</td>
+                                    <td class="text-right">3.5040</td>
+                                    <td class="text-right">3.5500</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('shibor', '2024-01-15')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2024-01-14</td>
+                                    <td class="text-right">2.3700</td>
+                                    <td class="text-right">2.7150</td>
+                                    <td class="text-right">2.7300</td>
+                                    <td class="text-right">2.6890</td>
+                                    <td class="text-right">2.9630</td>
+                                    <td class="text-right">3.2980</td>
+                                    <td class="text-right">3.5040</td>
+                                    <td class="text-right">3.5500</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('shibor', '2024-01-14')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 3,245 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="163">
+                            <span>页，共 163 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: LPR贷款基础利率 -->
+            <div id="tab-lpr" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>日期：</label>
+                        <input type="date" id="lpr-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="lpr-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="lpr-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('lpr')">查询</button>
+                        <button class="btn" onclick="resetFilter('lpr')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('lpr')">同步数据</button>
+                        <button class="btn" onclick="exportData('lpr')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>1年贷款利率（%）</th>
+                                    <th>5年贷款利率（%）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01-20</td>
+                                    <td class="text-right">4.31</td>
+                                    <td class="text-right">4.20</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('lpr', '2024-01-20')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 1,856 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="93">
+                            <span>页，共 93 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: GDP数据 -->
+            <div id="tab-gdp" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>季度：</label>
+                        <input type="text" placeholder="如：2024Q1" id="gdp-quarter">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始季度：</label>
+                        <input type="text" placeholder="如：2020Q1" id="gdp-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束季度：</label>
+                        <input type="text" placeholder="如：2024Q4" id="gdp-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('gdp')">查询</button>
+                        <button class="btn" onclick="resetFilter('gdp')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('gdp')">同步数据</button>
+                        <button class="btn" onclick="exportData('gdp')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>季度</th>
+                                    <th>GDP累计值（亿元）</th>
+                                    <th>当季同比增速（%）</th>
+                                    <th>第一产业累计值（亿元）</th>
+                                    <th>第一产业同比增速（%）</th>
+                                    <th>第二产业累计值（亿元）</th>
+                                    <th>第二产业同比增速（%）</th>
+                                    <th>第三产业累计值（亿元）</th>
+                                    <th>第三产业同比增速（%）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2023Q4</td>
+                                    <td class="text-right">126,058,200</td>
+                                    <td class="text-right positive">5.2</td>
+                                    <td class="text-right">8,976,500</td>
+                                    <td class="text-right positive">4.1</td>
+                                    <td class="text-right">48,256,300</td>
+                                    <td class="text-right positive">4.7</td>
+                                    <td class="text-right">68,825,400</td>
+                                    <td class="text-right positive">5.8</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('gdp', '2023Q4')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 288 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="15">
+                            <span>页，共 15 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: CPI居民消费价格指数 -->
+            <div id="tab-cpi" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>月份：</label>
+                        <input type="month" id="cpi-month">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始月份：</label>
+                        <input type="month" id="cpi-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束月份：</label>
+                        <input type="month" id="cpi-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('cpi')">查询</button>
+                        <button class="btn" onclick="resetFilter('cpi')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('cpi')">同步数据</button>
+                        <button class="btn" onclick="exportData('cpi')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>全国当月值</th>
+                                    <th>全国同比（%）</th>
+                                    <th>全国环比（%）</th>
+                                    <th>城市当月值</th>
+                                    <th>城市同比（%）</th>
+                                    <th>农村当月值</th>
+                                    <th>农村同比（%）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01</td>
+                                    <td class="text-right">101.70</td>
+                                    <td class="text-right positive">1.70</td>
+                                    <td class="text-right positive">0.50</td>
+                                    <td class="text-right">101.80</td>
+                                    <td class="text-right positive">1.80</td>
+                                    <td class="text-right">101.70</td>
+                                    <td class="text-right positive">1.70</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('cpi', '2024-01')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 456 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="23">
+                            <span>页，共 23 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 5: PPI工业生产者出厂价格指数 -->
+            <div id="tab-ppi" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>月份：</label>
+                        <input type="month" id="ppi-month">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始月份：</label>
+                        <input type="month" id="ppi-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束月份：</label>
+                        <input type="month" id="ppi-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('ppi')">查询</button>
+                        <button class="btn" onclick="resetFilter('ppi')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('ppi')">同步数据</button>
+                        <button class="btn" onclick="exportData('ppi')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>全部工业品当月同比（%）</th>
+                                    <th>全部工业品环比（%）</th>
+                                    <th>生产资料当月同比（%）</th>
+                                    <th>生活资料当月同比（%）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01</td>
+                                    <td class="text-right negative">-2.50</td>
+                                    <td class="text-right negative">-0.20</td>
+                                    <td class="text-right negative">-3.20</td>
+                                    <td class="text-right negative">-0.80</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('ppi', '2024-01')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 312 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="16">
+                            <span>页，共 16 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 6: 货币供应量 -->
+            <div id="tab-money_supply" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>月份：</label>
+                        <input type="month" id="money_supply-month">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始月份：</label>
+                        <input type="month" id="money_supply-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束月份：</label>
+                        <input type="month" id="money_supply-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('money_supply')">查询</button>
+                        <button class="btn" onclick="resetFilter('money_supply')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('money_supply')">同步数据</button>
+                        <button class="btn" onclick="exportData('money_supply')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>M0（亿元）</th>
+                                    <th>M0同比（%）</th>
+                                    <th>M1（亿元）</th>
+                                    <th>M1同比（%）</th>
+                                    <th>M2（亿元）</th>
+                                    <th>M2同比（%）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01</td>
+                                    <td class="text-right">93,200.00</td>
+                                    <td class="text-right positive">6.60</td>
+                                    <td class="text-right">545,500.00</td>
+                                    <td class="text-right">0.00</td>
+                                    <td class="text-right">2,023,100.00</td>
+                                    <td class="text-right positive">8.40</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('money_supply', '2024-01')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 456 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="23">
+                            <span>页，共 23 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 7: 社融增量（月度） -->
+            <div id="tab-social_financing" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>月份：</label>
+                        <input type="month" id="social_financing-month">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始月份：</label>
+                        <input type="month" id="social_financing-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束月份：</label>
+                        <input type="month" id="social_financing-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('social_financing')">查询</button>
+                        <button class="btn" onclick="resetFilter('social_financing')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('social_financing')">同步数据</button>
+                        <button class="btn" onclick="exportData('social_financing')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>社融增量当月值（亿元）</th>
+                                    <th>社融增量累计值（亿元）</th>
+                                    <th>社融存量期末值（万亿元）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01</td>
+                                    <td class="text-right">59,953.00</td>
+                                    <td class="text-right">59,953.00</td>
+                                    <td class="text-right">350.93</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('social_financing', '2024-01')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 234 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="12">
+                            <span>页，共 12 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 8: 采购经理人指数（PMI） -->
+            <div id="tab-pmi" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>月份：</label>
+                        <input type="month" id="pmi-month">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始月份：</label>
+                        <input type="month" id="pmi-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束月份：</label>
+                        <input type="month" id="pmi-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('pmi')">查询</button>
+                        <button class="btn" onclick="resetFilter('pmi')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('pmi')">同步数据</button>
+                        <button class="btn" onclick="exportData('pmi')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>制造业PMI</th>
+                                    <th>大型企业PMI</th>
+                                    <th>中型企业PMI</th>
+                                    <th>小型企业PMI</th>
+                                    <th>生产指数</th>
+                                    <th>新订单指数</th>
+                                    <th>非制造业PMI</th>
+                                    <th>综合PMI</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01</td>
+                                    <td class="text-right">50.10</td>
+                                    <td class="text-right">52.30</td>
+                                    <td class="text-right">48.60</td>
+                                    <td class="text-right">47.20</td>
+                                    <td class="text-right">49.80</td>
+                                    <td class="text-right">50.20</td>
+                                    <td class="text-right">51.40</td>
+                                    <td class="text-right">50.90</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('pmi', '2024-01')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 456 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="23">
+                            <span>页，共 23 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 9: 美国国债收益率曲线 -->
+            <div id="tab-us_yield_curve" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>日期：</label>
+                        <input type="date" id="us_yield_curve-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="us_yield_curve-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="us_yield_curve-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('us_yield_curve')">查询</button>
+                        <button class="btn" onclick="resetFilter('us_yield_curve')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('us_yield_curve')">同步数据</button>
+                        <button class="btn" onclick="exportData('us_yield_curve')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>1月期（%）</th>
+                                    <th>3月期（%）</th>
+                                    <th>6月期（%）</th>
+                                    <th>1年期（%）</th>
+                                    <th>2年期（%）</th>
+                                    <th>5年期（%）</th>
+                                    <th>10年期（%）</th>
+                                    <th>30年期（%）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right">0.01</td>
+                                    <td class="text-right">0.03</td>
+                                    <td class="text-right">0.02</td>
+                                    <td class="text-right">0.11</td>
+                                    <td class="text-right">0.25</td>
+                                    <td class="text-right">0.41</td>
+                                    <td class="text-right">0.72</td>
+                                    <td class="text-right">1.29</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('us_yield_curve', '2024-01-15')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 8,234 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="412">
+                            <span>页，共 412 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 10: 美国国债实际收益率曲线 -->
+            <div id="tab-us_real_yield_curve" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>日期：</label>
+                        <input type="date" id="us_real_yield_curve-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="us_real_yield_curve-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="us_real_yield_curve-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('us_real_yield_curve')">查询</button>
+                        <button class="btn" onclick="resetFilter('us_real_yield_curve')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('us_real_yield_curve')">同步数据</button>
+                        <button class="btn" onclick="exportData('us_real_yield_curve')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>5年期实际利率（%）</th>
+                                    <th>7年期实际利率（%）</th>
+                                    <th>10年期实际利率（%）</th>
+                                    <th>20年期实际利率（%）</th>
+                                    <th>30年期实际利率（%）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right negative">-0.13</td>
+                                    <td class="text-right negative">-0.20</td>
+                                    <td class="text-right negative">-0.22</td>
+                                    <td class="text-right negative">-0.12</td>
+                                    <td class="text-right negative">-0.03</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('us_real_yield_curve', '2024-01-15')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 5,678 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="284">
+                            <span>页，共 284 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 11: 美国短期国债利率 -->
+            <div id="tab-us_treasury_bill" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>日期：</label>
+                        <input type="date" id="us_treasury_bill-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="us_treasury_bill-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="us_treasury_bill-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('us_treasury_bill')">查询</button>
+                        <button class="btn" onclick="resetFilter('us_treasury_bill')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('us_treasury_bill')">同步数据</button>
+                        <button class="btn" onclick="exportData('us_treasury_bill')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>4周银行折现（%）</th>
+                                    <th>4周票面利率（%）</th>
+                                    <th>13周银行折现（%）</th>
+                                    <th>13周票面利率（%）</th>
+                                    <th>26周银行折现（%）</th>
+                                    <th>52周银行折现（%）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right">0.01</td>
+                                    <td class="text-right">0.01</td>
+                                    <td class="text-right">0.03</td>
+                                    <td class="text-right">0.03</td>
+                                    <td class="text-right">0.02</td>
+                                    <td class="text-right">0.11</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('us_treasury_bill', '2024-01-15')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 7,234 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="362">
+                            <span>页，共 362 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 12: 美国国债长期利率 -->
+            <div id="tab-us_long_term" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>日期：</label>
+                        <input type="date" id="us_long_term-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="us_long_term-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="us_long_term-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('us_long_term')">查询</button>
+                        <button class="btn" onclick="resetFilter('us_long_term')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('us_long_term')">同步数据</button>
+                        <button class="btn" onclick="exportData('us_long_term')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>LT COMPOSITE（%）</th>
+                                    <th>20年期CMT利率（%）</th>
+                                    <th>外推因子</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right">1.19</td>
+                                    <td class="text-right">1.09</td>
+                                    <td class="text-right">-</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('us_long_term', '2024-01-15')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 6,234 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="312">
+                            <span>页，共 312 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 13: 美国国债实际长期利率平均值 -->
+            <div id="tab-us_real_long_term_avg" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>日期：</label>
+                        <input type="date" id="us_real_long_term_avg-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="us_real_long_term_avg-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="us_real_long_term_avg-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('us_real_long_term_avg')">查询</button>
+                        <button class="btn" onclick="resetFilter('us_real_long_term_avg')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('us_real_long_term_avg')">同步数据</button>
+                        <button class="btn" onclick="exportData('us_real_long_term_avg')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>实际平均利率（%）</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2024-01-15</td>
+                                    <td class="text-right negative">-0.02</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('us_real_long_term_avg', '2024-01-15')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 5,234 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="262">
+                            <span>页，共 262 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab切换功能
+        function switchTab(tabKey) {
+            // 隐藏所有tab内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 移除所有tab项的active状态
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 显示选中的tab内容
+            document.getElementById('tab-' + tabKey).classList.add('active');
+            
+            // 设置选中的tab项为active
+            event.target.classList.add('active');
+        }
+
+        // 查询数据
+        function queryData(type) {
+            console.log('查询数据:', type);
+            alert('查询功能待实现');
+        }
+
+        // 重置筛选
+        function resetFilter(type) {
+            const inputs = document.querySelectorAll(`#tab-${type} input, #tab-${type} select`);
+            inputs.forEach(input => {
+                if (input.type === 'text' || input.type === 'date' || input.type === 'month') {
+                    input.value = '';
+                } else if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                }
+            });
+        }
+
+        // 同步数据
+        function syncData(type) {
+            console.log('同步数据:', type);
+            if (confirm('确定要同步该类型的数据吗？')) {
+                alert('数据同步任务已提交，请稍后查看结果');
+            }
+        }
+
+        // 导出数据
+        function exportData(type) {
+            console.log('导出数据:', type);
+            alert('导出功能待实现');
+        }
+
+        // 查看详情
+        function viewDetail(type, key) {
+            console.log('查看详情:', type, key);
+            alert(`查看 ${type} 类型的数据详情，键值：${key}`);
+        }
+
+        // 初始化：设置默认日期
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                if (!input.value && input.id.includes('date')) {
+                    input.value = today;
+                }
+            });
+            
+            // 设置默认月份（当前月份）
+            const thisMonth = new Date().toISOString().slice(0, 7);
+            const monthInputs = document.querySelectorAll('input[type="month"]');
+            monthInputs.forEach(input => {
+                if (!input.value && input.id.includes('month')) {
+                    input.value = thisMonth;
+                }
+            });
+        };
+    </script>
+</body>
+</html>
+
+

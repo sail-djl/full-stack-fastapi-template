@@ -1,0 +1,5 @@
+"email","is_active","is_superuser","full_name","hashed_password","id"
+"1587901485@qq.com","t","f","sail","$2b$12$ho00lTh/uMfZz3YvsT8DROes9J5BzPup/GD476ykG.PBjoFHPrI/m","f3300b84-000a-49e6-b0cf-eb2c65f3cdab"
+"1911900957@qq.ocm","t","f","sail","$2b$12$EbZHg/igLEvn9pyh6BtUMORBpltCvXJBhBm3pG6afcYQcN9NHxVu.","758c98cf-5062-4f6b-89d7-258435ce6c06"
+"admin@example.com","t","t","","$2b$12$sb5ngSbr9an2wPPUdcb1DOTVXg8RzTBjX.GOvEj6OXf62iiHG5DLO","ca312b94-e1bf-4b62-af65-28d18d1c19db"
+"jialong158790@qq.com","t","f","sail","$2b$12$odhym4mqdbB9kTiQr.IVGeUpui2UdLHD6Tskw2XOh6fcuz.o434Yi","932126b8-eb71-4ce9-aec5-c281c9948f9d"

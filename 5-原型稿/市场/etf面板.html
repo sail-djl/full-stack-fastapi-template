@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>指数面板 - 指挥中枢</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #262626;
+            border-left: 4px solid #1890ff;
+            padding-left: 12px;
+        }
+
+        /* 指数概览区 */
+        .index-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .index-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            padding: 16px;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .index-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .index-card.strong {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .index-card.weak {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .index-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .index-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .index-change {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .index-change.positive {
+            color: #f5222d;
+        }
+
+        .index-change.negative {
+            color: #52c41a;
+        }
+
+        .index-meta {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .flame-icon {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 20px;
+        }
+
+        /* 中部布局 */
+        .middle-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* 风格热力图 */
+        .style-heatmap {
+            height: 300px;
+        }
+
+        /* 资金流图表 */
+        .flow-chart {
+            height: 300px;
+        }
+
+        /* 底部详情区 */
+        .detail-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-container {
+            height: 400px;
+            margin-bottom: 16px;
+        }
+
+        .signal-card {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #e8e8e8;
+        }
+
+        .signal-item {
+            margin-bottom: 16px;
+        }
+
+        .signal-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .signal-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .risk-light {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .risk-light.green {
+            background: #52c41a;
+            box-shadow: 0 0 10px rgba(82, 196, 26, 0.5);
+        }
+
+        .risk-light.yellow {
+            background: #faad14;
+            box-shadow: 0 0 10px rgba(250, 173, 20, 0.5);
+        }
+
+        .risk-light.red {
+            background: #f5222d;
+            box-shadow: 0 0 10px rgba(245, 34, 45, 0.5);
+        }
+
+        .industry-bar {
+            margin-bottom: 12px;
+        }
+
+        .industry-name {
+            font-size: 12px;
+            margin-bottom: 4px;
+            color: #666;
+        }
+
+        .industry-progress {
+            height: 24px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .industry-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1890ff 0%, #40a9ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1400px) {
+            .detail-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .middle-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="header">
+            <h1>📊 指数面板 - 指挥中枢</h1>
+            <p>市场风格判断 · 仓位指导 · 策略信号</p>
+        </div>
+
+        <!-- 一、指数概览区 -->
+        <div class="section">
+            <div class="section-title">指数概览 (Market Overview)</div>
+            <div class="index-overview" id="indexOverview">
+                <!-- 指数卡片将通过JS动态生成 -->
+            </div>
+        </div>
+
+        <!-- 二、中部：风格轮动与资金流 -->
+        <div class="middle-section">
+            <!-- 左侧：风格与行业轮动 -->
+            <div class="section">
+                <div class="section-title">风格与行业轮动 (Style & Sector Rotation)</div>
+                <div class="style-heatmap" id="styleHeatmap"></div>
+                <div style="margin-top: 20px;">
+                    <div class="section-title" style="font-size: 14px; border-left: 3px solid #52c41a;">风格雷达图</div>
+                    <div class="chart-container" id="styleRadar" style="height: 300px;"></div>
+                </div>
+            </div>
+
+            <!-- 右侧：资金流向与情绪 -->
+            <div class="section">
+                <div class="section-title">资金流向与情绪 (Flow & Sentiment)</div>
+                <div class="flow-chart" id="flowChart"></div>
+                <div style="margin-top: 20px;">
+                    <div class="section-title" style="font-size: 14px; border-left: 3px solid #1890ff;">ETF资金流</div>
+                    <div class="chart-container" id="etfFlowChart" style="height: 250px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 三、底部：指数详情与策略信号 -->
+        <div class="detail-section">
+            <!-- 左侧：K线图与相对收益 -->
+            <div class="section">
+                <div class="section-title">指数详情 (Index Detail)</div>
+                <div style="margin-bottom: 16px;">
+                    <select id="indexSelector" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #d9d9d9;">
+                        <option value="000300">沪深300</option>
+                        <option value="000905">中证500</option>
+                        <option value="399006">创业板指</option>
+                        <option value="000001">上证指数</option>
+                    </select>
+                </div>
+                <div class="chart-container" id="klineChart"></div>
+                <div class="chart-container" id="relativeChart" style="height: 200px;"></div>
+            </div>
+
+            <!-- 中间：行业暴露 -->
+            <div class="section">
+                <div class="section-title">行业暴露 (Sector Exposure)</div>
+                <div id="industryExposure">
+                    <!-- 行业权重条形图 -->
+                </div>
+                <div style="margin-top: 20px;">
+                    <div class="section-title" style="font-size: 14px; border-left: 3px solid #722ed1;">前十大成分股</div>
+                    <div id="topHoldings" style="max-height: 300px; overflow-y: auto;">
+                        <!-- 成分股列表 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：策略信号 -->
+            <div class="section">
+                <div class="section-title">策略信号 (Strategy Signals)</div>
+                <div class="signal-card">
+                    <div class="signal-item">
+                        <div class="signal-label">仓位建议</div>
+                        <div class="signal-value" id="positionSignal">偏多</div>
+                    </div>
+                    <div class="signal-item">
+                        <div class="signal-label">风格倾向</div>
+                        <div class="signal-value" id="styleSignal">成长 / 高弹性</div>
+                    </div>
+                    <div class="signal-item">
+                        <div class="signal-label">风险灯</div>
+                        <div class="signal-value">
+                            <span class="risk-light yellow" id="riskLight"></span>
+                            <span id="riskText">中等风险</span>
+                        </div>
+                    </div>
+                    <div class="signal-item">
+                        <div class="signal-label">估值分位</div>
+                        <div class="signal-value" id="valuationPercentile">65.3%</div>
+                    </div>
+                    <div class="signal-item">
+                        <div class="signal-label">偏离度</div>
+                        <div class="signal-value" id="deviation">+2.3σ</div>
+                    </div>
+                    <div class="signal-item">
+                        <div class="signal-label">策略建议</div>
+                        <div style="font-size: 13px; color: #666; line-height: 1.6; margin-top: 8px;" id="strategyAdvice">
+                            当前成长风格累计超额收益偏高，资金流放缓，建议减仓高弹性成长，保留部分核心资产。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟数据
+        const indexData = [
+            { name: '上证指数', code: '000001', value: 3125.68, change: 1.25, changePercent: 0.04, ytd: 5.32, volume: '3.2万亿', turnover: 0.85, pePercentile: 58.3, pbPercentile: 62.1, trend: 'strong' },
+            { name: '沪深300', code: '000300', value: 3856.42, change: -12.35, changePercent: -0.32, ytd: 3.21, volume: '1.8万亿', turnover: 0.72, pePercentile: 65.3, pbPercentile: 68.5, trend: 'weak' },
+            { name: '中证500', code: '000905', value: 5421.89, change: 28.56, changePercent: 0.53, ytd: 8.45, volume: '1.2万亿', turnover: 1.15, pePercentile: 45.2, pbPercentile: 48.7, trend: 'strong' },
+            { name: '创业板指', code: '399006', value: 2156.78, change: 15.23, changePercent: 0.71, ytd: 12.34, volume: '0.9万亿', turnover: 1.45, pePercentile: 72.5, pbPercentile: 75.2, trend: 'strong' },
+            { name: '上证50', code: '000016', value: 2654.32, change: -8.45, changePercent: -0.32, ytd: 2.15, volume: '0.6万亿', turnover: 0.58, pePercentile: 68.9, pbPercentile: 71.3, trend: 'weak' },
+            { name: '科创50', code: '000688', value: 985.67, change: 12.34, changePercent: 1.27, ytd: 15.67, volume: '0.3万亿', turnover: 1.85, pePercentile: 55.4, pbPercentile: 58.9, trend: 'strong' },
+            { name: '标普500', code: 'SPX', value: 4523.45, change: 15.67, changePercent: 0.35, ytd: 18.23, volume: '--', turnover: 0.95, pePercentile: 78.5, pbPercentile: 82.1, trend: 'strong' },
+            { name: '纳斯达克', code: 'NDX', value: 14256.78, change: 45.23, changePercent: 0.32, ytd: 22.45, volume: '--', turnover: 1.25, pePercentile: 82.3, pbPercentile: 85.7, trend: 'strong' }
+        ];
+
+        // 生成指数卡片
+        function renderIndexCards() {
+            const container = document.getElementById('indexOverview');
+            container.innerHTML = indexData.map(index => {
+                const trendClass = index.trend === 'strong' ? 'strong' : 'weak';
+                const changeClass = index.changePercent >= 0 ? 'positive' : 'negative';
+                const changeSign = index.changePercent >= 0 ? '+' : '';
+                const flameIcon = index.trend === 'strong' ? '🔥' : '❄️';
+                
+                return `
+                    <div class="index-card ${trendClass}">
+                        <div class="flame-icon">${flameIcon}</div>
+                        <div class="index-name">${index.name}</div>
+                        <div class="index-value">${index.value.toFixed(2)}</div>
+                        <div class="index-change ${changeClass}">
+                            ${changeSign}${index.change.toFixed(2)} (${changeSign}${index.changePercent.toFixed(2)}%)
+                        </div>
+                        <div class="index-meta">
+                            <div>年内: ${changeSign}${index.ytd.toFixed(2)}%</div>
+                            <div>成交: ${index.volume}</div>
+                            <div>PE分位: ${index.pePercentile.toFixed(1)}% | PB分位: ${index.pbPercentile.toFixed(1)}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 风格热力图
+        function renderStyleHeatmap() {
+            const chart = echarts.init(document.getElementById('styleHeatmap'));
+            const option = {
+                title: {
+                    text: '风格相对收益热力图 (近3月)',
+                    left: 'center',
+                    textStyle: { fontSize: 14 }
+                },
+                tooltip: {
+                    position: 'top',
+                    formatter: function(params) {
+                        return `${params.seriesName}<br/>${params.name}: ${params.value}%`;
+                    }
+                },
+                grid: {
+                    height: '60%',
+                    top: '15%'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['1M', '3M', '6M'],
+                    splitArea: { show: true }
+                },
+                yAxis: {
+                    type: 'category',
+                    data: ['大盘', '中盘', '小盘', '成长', '价值', '高股息', '高弹性'],
+                    splitArea: { show: true }
+                },
+                visualMap: {
+                    min: -5,
+                    max: 5,
+                    calculable: true,
+                    orient: 'horizontal',
+                    left: 'center',
+                    bottom: '5%',
+                    inRange: {
+                        color: ['#52c41a', '#fff', '#f5222d']
+                    }
+                },
+                series: [{
+                    name: '相对收益',
+                    type: 'heatmap',
+                    data: [
+                        [0, 0, 2.3], [1, 0, 1.8], [2, 0, 1.2],
+                        [0, 1, 3.5], [1, 1, 2.9], [2, 1, 2.1],
+                        [0, 2, 4.2], [1, 2, 3.8], [2, 2, 3.1],
+                        [0, 3, 2.8], [1, 3, 2.1], [2, 3, 1.5],
+                        [0, 4, -1.2], [1, 4, -0.8], [2, 4, -0.3],
+                        [0, 5, -0.5], [1, 5, 0.2], [2, 5, 0.8],
+                        [0, 6, 3.2], [1, 6, 2.5], [2, 6, 1.9]
+                    ],
+                    label: {
+                        show: true,
+                        formatter: '{c}%'
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            };
+            chart.setOption(option);
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        // 风格雷达图
+        function renderStyleRadar() {
+            const chart = echarts.init(document.getElementById('styleRadar'));
+            const option = {
+                tooltip: {},
+                radar: {
+                    indicator: [
+                        { name: '大盘', max: 100 },
+                        { name: '成长', max: 100 },
+                        { name: '高弹性', max: 100 },
+                        { name: '流动性', max: 100 },
+                        { name: '估值', max: 100 }
+                    ],
+                    center: ['50%', '50%'],
+                    radius: '70%'
+                },
+                series: [{
+                    type: 'radar',
+                    data: [
+                        {
+                            value: [75, 85, 90, 80, 65],
+                            name: '创业板指',
+                            areaStyle: { opacity: 0.3 }
+                        },
+                        {
+                            value: [85, 45, 40, 90, 70],
+                            name: '沪深300',
+                            areaStyle: { opacity: 0.3 }
+                        },
+                        {
+                            value: [60, 70, 75, 70, 55],
+                            name: '中证500',
+                            areaStyle: { opacity: 0.3 }
+                        }
+                    ]
+                }]
+            };
+            chart.setOption(option);
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        // 资金流图表
+        function renderFlowChart() {
+            const chart = echarts.init(document.getElementById('flowChart'));
+            const dates = [];
+            const northFlow = [];
+            const marginFlow = [];
+            
+            for (let i = 20; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                dates.push(date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }));
+                northFlow.push((Math.random() * 100 - 50).toFixed(2));
+                marginFlow.push((Math.random() * 50 - 25).toFixed(2));
+            }
+
+            const option = {
+                title: {
+                    text: '北向资金净流入 (亿元)',
+                    left: 'center',
+                    textStyle: { fontSize: 14 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'cross' }
+                },
+                legend: {
+                    data: ['北向资金', '融资余额变化'],
+                    bottom: 0
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: dates
+                },
+                yAxis: [
+                    {
+                        type: 'value',
+                        name: '亿元',
+                        position: 'left'
+                    },
+                    {
+                        type: 'value',
+                        name: '亿元',
+                        position: 'right'
+                    }
+                ],
+                series: [
+                    {
+                        name: '北向资金',
+                        type: 'bar',
+                        data: northFlow,
+                        itemStyle: {
+                            color: function(params) {
+                                return params.value >= 0 ? '#52c41a' : '#f5222d';
+                            }
+                        }
+                    },
+                    {
+                        name: '融资余额变化',
+                        type: 'line',
+                        yAxisIndex: 1,
+                        data: marginFlow,
+                        lineStyle: { color: '#1890ff' },
+                        itemStyle: { color: '#1890ff' }
+                    }
+                ]
+            };
+            chart.setOption(option);
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        // ETF资金流图表
+        function renderETFFlowChart() {
+            const chart = echarts.init(document.getElementById('etfFlowChart'));
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value',
+                    position: 'top'
+                },
+                yAxis: {
+                    type: 'category',
+                    data: ['沪深300ETF', '中证500ETF', '创业板ETF', '科创50ETF', '上证50ETF']
+                },
+                series: [{
+                    name: '份额变化(亿份)',
+                    type: 'bar',
+                    data: [12.5, 8.3, -5.2, 3.1, -2.8],
+                    itemStyle: {
+                        color: function(params) {
+                            return params.value >= 0 ? '#52c41a' : '#f5222d';
+                        }
+                    },
+                    label: {
+                        show: true,
+                        position: 'right',
+                        formatter: '{c}亿份'
+                    }
+                }]
+            };
+            chart.setOption(option);
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        // K线图
+        function renderKlineChart() {
+            const chart = echarts.init(document.getElementById('klineChart'));
+            const dates = [];
+            const klineData = [];
+            const volumes = [];
+            
+            for (let i = 30; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                dates.push(date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }));
+                
+                const open = 3800 + Math.random() * 200 - 100;
+                const close = open + (Math.random() * 100 - 50);
+                const high = Math.max(open, close) + Math.random() * 50;
+                const low = Math.min(open, close) - Math.random() * 50;
+                
+                klineData.push([open, close, low, high]);
+                volumes.push(Math.random() * 1000);
+            }
+
+            const option = {
+                title: {
+                    text: '沪深300 K线图',
+                    left: 'center',
+                    textStyle: { fontSize: 14 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'cross' }
+                },
+                grid: [
+                    { left: '10%', right: '8%', top: '15%', height: '50%' },
+                    { left: '10%', right: '8%', top: '75%', height: '15%' }
+                ],
+                xAxis: [
+                    {
+                        type: 'category',
+                        data: dates,
+                        scale: true,
+                        boundaryGap: false,
+                        axisLine: { onZero: false },
+                        splitLine: { show: false },
+                        min: 'dataMin',
+                        max: 'dataMax'
+                    },
+                    {
+                        type: 'category',
+                        gridIndex: 1,
+                        data: dates,
+                        scale: true,
+                        boundaryGap: false,
+                        axisLine: { onZero: false },
+                        axisTick: { show: false },
+                        splitLine: { show: false },
+                        min: 'dataMin',
+                        max: 'dataMax'
+                    }
+                ],
+                yAxis: [
+                    {
+                        scale: true,
+                        splitArea: { show: true }
+                    },
+                    {
+                        scale: true,
+                        gridIndex: 1,
+                        splitNumber: 2,
+                        axisLabel: { show: false },
+                        splitLine: { show: false }
+                    }
+                ],
+                dataZoom: [
+                    {
+                        type: 'inside',
+                        xAxisIndex: [0, 1],
+                        start: 70,
+                        end: 100
+                    },
+                    {
+                        show: true,
+                        xAxisIndex: [0, 1],
+                        type: 'slider',
+                        top: '95%',
+                        start: 70,
+                        end: 100
+                    }
+                ],
+                series: [
+                    {
+                        name: 'K线',
+                        type: 'candlestick',
+                        data: klineData,
+                        itemStyle: {
+                            color: '#52c41a',
+                            color0: '#f5222d',
+                            borderColor: '#52c41a',
+                            borderColor0: '#f5222d'
+                        }
+                    },
+                    {
+                        name: '成交量',
+                        type: 'bar',
+                        xAxisIndex: 1,
+                        yAxisIndex: 1,
+                        data: volumes,
+                        itemStyle: {
+                            color: function(params) {
+                                const kline = klineData[params.dataIndex];
+                                return kline[1] >= kline[0] ? '#52c41a' : '#f5222d';
+                            }
+                        }
+                    }
+                ]
+            };
+            chart.setOption(option);
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        // 相对收益图
+        function renderRelativeChart() {
+            const chart = echarts.init(document.getElementById('relativeChart'));
+            const dates = [];
+            const relativeData = [];
+            
+            for (let i = 60; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                dates.push(date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }));
+                relativeData.push((Math.random() * 10 - 5).toFixed(2));
+            }
+
+            const option = {
+                title: {
+                    text: '相对收益 (vs 沪深300)',
+                    left: 'center',
+                    textStyle: { fontSize: 12 }
+                },
+                tooltip: {
+                    trigger: 'axis'
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    boundaryGap: false
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '%',
+                    axisLine: { lineStyle: { color: '#999' } }
+                },
+                series: [{
+                    name: '相对收益',
+                    type: 'line',
+                    smooth: true,
+                    data: relativeData,
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(24, 144, 255, 0.3)' },
+                                { offset: 1, color: 'rgba(24, 144, 255, 0.1)' }
+                            ]
+                        }
+                    },
+                    lineStyle: { color: '#1890ff', width: 2 },
+                    itemStyle: { color: '#1890ff' }
+                }]
+            };
+            chart.setOption(option);
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        // 行业暴露
+        function renderIndustryExposure() {
+            const industries = [
+                { name: '银行', weight: 18.5 },
+                { name: '非银金融', weight: 12.3 },
+                { name: '食品饮料', weight: 10.8 },
+                { name: '电子', weight: 9.2 },
+                { name: '医药生物', weight: 8.5 },
+                { name: '电力设备', weight: 7.3 },
+                { name: '计算机', weight: 6.8 },
+                { name: '汽车', weight: 5.9 }
+            ];
+
+            const container = document.getElementById('industryExposure');
+            container.innerHTML = industries.map(ind => `
+                <div class="industry-bar">
+                    <div class="industry-name">${ind.name}</div>
+                    <div class="industry-progress">
+                        <div class="industry-fill" style="width: ${ind.weight * 5}%">
+                            ${ind.weight}%
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 前十大成分股
+        function renderTopHoldings() {
+            const holdings = [
+                { name: '贵州茅台', weight: 5.2, change: 1.25 },
+                { name: '中国平安', weight: 4.8, change: -0.32 },
+                { name: '招商银行', weight: 4.5, change: 0.58 },
+                { name: '五粮液', weight: 3.9, change: 0.85 },
+                { name: '宁德时代', weight: 3.6, change: 1.45 },
+                { name: '美的集团', weight: 3.2, change: -0.15 },
+                { name: '长江电力', weight: 2.9, change: 0.32 },
+                { name: '中国中免', weight: 2.7, change: 0.68 },
+                { name: '恒瑞医药', weight: 2.5, change: -0.42 },
+                { name: '比亚迪', weight: 2.3, change: 1.12 }
+            ];
+
+            const container = document.getElementById('topHoldings');
+            container.innerHTML = holdings.map((h, i) => {
+                const changeClass = h.change >= 0 ? 'positive' : 'negative';
+                const changeSign = h.change >= 0 ? '+' : '';
+                return `
+                    <div style="display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #f0f0f0;">
+                        <div>
+                            <span style="color: #999; margin-right: 8px;">${i + 1}</span>
+                            <span>${h.name}</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 12px; color: #666;">权重: ${h.weight}%</div>
+                            <div class="index-change ${changeClass}" style="font-size: 12px;">
+                                ${changeSign}${h.change.toFixed(2)}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 初始化所有图表
+        function init() {
+            renderIndexCards();
+            renderStyleHeatmap();
+            renderStyleRadar();
+            renderFlowChart();
+            renderETFFlowChart();
+            renderKlineChart();
+            renderRelativeChart();
+            renderIndustryExposure();
+            renderTopHoldings();
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
+

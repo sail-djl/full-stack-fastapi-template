@@ -1,0 +1,15 @@
+配置：/etc/redis/redis.conf
+
+192.168.31.150
+
+6379
+
+---
+
+服务管理
+
+systemctl status redis-server
+
+systemctl restart redis-server
+
+---

@@ -1,0 +1,254 @@
+article_epu_index
+    经济政策不确定性指数 https://www.policyuncertainty.com/index.html :param symbol: 指定的国家名称, e.g. “China” :type symbol: str :return: 经济政策不确定性指数数据 :rtype: pandas.DataFrame
+bond_cb_index_jsl
+    首页-可转债-集思录可转债等权指数 https://www.jisilu.cn/web/data/cb/index :return: 集思录可转债等权指数 :rtype: pandas.DataFrame
+bond_composite_index_cbond
+    中国债券信息网-中债指数-中债指数族系-总指数-综合类指数-中债-综合指数 https://yield.chinabond.com.cn/cbweb-mn/indices/single_index_query :param indicator: choice of {"全价", "净价", "财富", "平均市值法久期", "平均现金流法久期", "平均市值法凸性", "平均现金流法凸性", "平均现金流法到期收益率", "平均市值法到期收益率", "平均基点价值", "平均待偿期", "平均派息率", "指数上日总市值", "财富指数涨跌幅", "全价指数涨跌幅", "净价指数涨跌幅", "现券结算量"} :type indicator: str :param period: choice of {"总值", "1年以下", "1-3年", "3-5年", "5-7年", "7-10年", "10年以上", "0-3个月", "3-6个月", "6-9个月", "9-12个月", "0-6个月", "6-12个月"} :type period: str :return: 新综合指数 :rtype: pandas.DataFrame
+bond_new_composite_index_cbond
+    中国债券信息网-中债指数-中债指数族系-总指数-综合类指数-中债-新综合指数 https://yield.chinabond.com.cn/cbweb-mn/indices/single_index_query :param indicator: choice of {"全价", "净价", "财富", "平均市值法久期", "平均现金流法久期", "平均市值法凸性", "平均现金流法凸性", "平均现金流法到期收益率", "平均市值法到期收益率", "平均基点价值", "平均待偿期", "平均派息率", "指数上日总市值", "财富指数涨跌幅", "全价指数涨跌幅", "净价指数涨跌幅", "现券结算量"} :type indicator: str :param period: choice of {"总值", "1年以下", "1-3年", "3-5年", "5-7年", "7-10年", "10年以上", "0-3个月", "3-6个月", "6-9个月", "9-12个月", "0-6个月", "6-12个月"} :type period: str :return: 新综合指数 :rtype: pandas.DataFrame
+drewry_wci_index
+    Drewry 集装箱指数 https://infogram.com/world-container-index-1h17493095xl4zj :param symbol: choice of {"composite", "shanghai-rotterdam", "rotterdam-shanghai", "shanghai-los angeles", "los angeles-shanghai", "shanghai-genoa", "new york-rotterdam", "rotterdam-new york"} :type symbol: str :return: Drewry 集装箱指数 :rtype: pandas.DataFrame
+fund_info_index_em
+    东方财富网站-天天基金网-基金数据-基金信息-指数型 https://fund.eastmoney.com/trade/zs.html :param symbol: choice of {"全部", "沪深指数", "行业主题", "大盘指数", "中盘指数", "小盘指数", "股票指数", "债券指数"} :type symbol: str :param indicator: choice of {"全部", "被动指数型", "增强指数型"} :type indicator: str :return: 基金信息-指数型 :rtype: pandas.DataFrame
+futures_index_ccidx
+    中证商品指数-商品指数-日频率 http://www.ccidx.com/index.html :param symbol: choice of {"中证商品期货指数", "中证商品期货价格指数"} :type symbol: str :return: 商品指数-日频率 :rtype: pandas.DataFrame
+get_qhkc_index
+    奇货可查-指数-指数详情 获得奇货可查的指数数据: '奇货黑链', '奇货商品', '奇货谷物', '奇货贵金属', '奇货饲料', '奇货软商品', '奇货化工', '奇货有色', '奇货股指', '奇货铁合金', '奇货油脂' :param url: 网址 :type url: str :param name: 中文名称 :type name: str :return: 指数详情 :rtype: pandas.DataFrame     date    price   volume  ...      margin     profit long_short_ratio     2013-01-04     1000   260820  ...  1130485758    1816940            52.78     2013-01-07  998.244   245112  ...  1132228518    2514410            52.15     2013-01-08   1000.8   318866  ...  1160374489    2981010            51.99     2013-01-09  998.661   247352  ...  1166611242    3904220            52.44     2013-01-10  999.802   161292  ...  1153164771    1448190            52.81            ...      ...      ...  ...         ...        ...              ...     2019-09-24  845.391   881138  ...  1895149977  128379050             48.5     2019-09-25  845.674   715180  ...  1797235248  128788230            48.29     2019-09-26  840.154  1347570  ...  1730488227  137104890            48.44     2019-09-27  834.831   920160  ...  1605342767  143128540            48.77     2019-09-30  831.959  1031558  ...  1521875378  147810580            48.82
+get_qhkc_index_profit_loss
+    奇货可查-指数-盈亏详情 获得奇货可查的指数数据: '奇货黑链', '奇货商品', '奇货谷物', '奇货贵金属', '奇货饲料', '奇货软商品', '奇货化工', '奇货有色', '奇货股指', '奇货铁合金', '奇货油脂' :param url: 网址 :type url: str :param name: None :type name: str :param start_date: "" :type start_date: str :param end_date: "20190716" 指定 end_date 就可以了 :type end_date: str :return: 盈亏详情 :rtype: pandas.DataFrame     indexes       value  trans_date     招金期货-沪金  -307489200  2019-09-30     平安期货-沪银  -195016650  2019-09-30     建信期货-沪银  -160327350  2019-09-30     国贸期货-沪银  -159820965  2019-09-30     东证期货-沪银  -123508635  2019-09-30         ...         ...         ...     永安期货-沪银   187411350  2019-09-30     中信期货-沪金   242699750  2019-09-30     华泰期货-沪银   255766185  2019-09-30     永安期货-沪金   293008700  2019-09-30     国泰君安-沪金   302774950  2019-09-30
+get_qhkc_index_trend
+    奇货可查-指数-大资金动向 获得奇货可查的指数数据: '奇货黑链', '奇货商品', '奇货谷物', '奇货贵金属', '奇货饲料', '奇货软商品', '奇货化工', '奇货有色', '奇货股指', '奇货铁合金', '奇货油脂' :param name: None :type name: str :param url: 网址 :type url: str :return: 大资金动向 :rtype: pandas.DataFrame     broker    grade    money     open_order     variety     中金期货     B -3.68209e+07  3.68209e+07      沪金     浙商期货     D    -25845534     25845534      沪银     永安期货     A    -25614000     25614000      沪银     招商期货     D    -23517351     23517351      沪银     海通期货     A     21440845     21440845      沪金      美尔雅     D     21370975     21370975      沪金     中原期货     C    -21204612     21204612      沪银     国投安信     A -1.52374e+07  1.52374e+07      沪银     中信期货     C  1.50941e+07  1.50941e+07      沪银     海通期货     A -1.47184e+07  1.47184e+07      沪银     方正中期     E -1.31432e+07  1.31432e+07      沪银     东证期货     D   -1.283e+07    1.283e+07      沪银     一德期货     A  1.24973e+07  1.24973e+07      沪银     国投安信     A    -11602860     11602860      沪金     国泰君安     B -1.09363e+07  1.09363e+07      沪金     华安期货     D -9.99499e+06  9.99499e+06      沪金     南华期货     B -9.23675e+06  9.23675e+06      沪银     国贸期货     B  8.55245e+06  8.55245e+06      沪银     道通期货     C      8527675      8527675      沪金     招商期货     D -7.85457e+06  7.85457e+06      沪金     东方财富     E -7.58235e+06  7.58235e+06      沪银     五矿经易     A  6.95354e+06  6.95354e+06      沪银     银河期货     B  6.84522e+06  6.84522e+06      沪银     国贸期货     B      6731025      6731025      沪金     平安期货     D     -6710418      6710418      沪银     上海中期     C      6628800      6628800      沪金     中信期货     C     -6345830      6345830      沪金     银河期货     B     -6126295      6126295      沪金     华泰期货     A -5.96254e+06  5.96254e+06      沪金     招金期货     E -5.53029e+06  5.53029e+06      沪银     东证期货     D -5.47486e+06  5.47486e+06      沪金     光大期货     C     -5334730      5334730      沪金     广发期货     D  5.31904e+06  5.31904e+06      沪金     国信期货     D -5.05211e+06  5.05211e+06      沪金
+index
+    Date: 2019/9/30 13:58 Desc:
+index_ai_cx
+    财新数据-指数报告-AI策略指数 https://yun.ccxe.com.cn/indices/ai :return: AI策略指数 :rtype: pandas.DataFrame
+index_all_cni
+    国证指数-最近交易日的所有指数 http://www.cnindex.com.cn/zh_indices/sese/index.html?act_menu=1&index_type=-1 :return: 国证指数-所有指数 :rtype: pandas.DataFrame
+index_analysis_daily_sw
+    申万宏源研究-指数分析 https://www.swsresearch.com/institute_sw/allIndex/analysisIndex :param symbol: choice of {"市场表征", "一级行业", "二级行业", "风格指数"} :type symbol: str :param start_date: 开始日期 :type start_date: str :param end_date: 结束日期 :type end_date: str :return: 指数分析 :rtype: pandas.DataFrame
+index_analysis_monthly_sw
+    申万宏源研究-指数分析-月报告 https://www.swsresearch.com/institute_sw/allIndex/analysisIndex :param symbol: choice of {"市场表征", "一级行业", "二级行业", "风格指数"} :type symbol: str :param date: 查询日期; 通过调用 ak.index_analysis_week_month_sw() 接口获取 :type date: str :return: 指数分析 :rtype: pandas.DataFrame
+index_analysis_week_month_sw
+    申万宏源研究-周/月报表-日期序列 https://www.swsresearch.com/institute_sw/allIndex/analysisIndex :param symbol: choice of {"week", "month"} :type symbol: str :return: 日期序列 :rtype: pandas.DataFrame
+index_analysis_weekly_sw
+    申万宏源研究-指数分析-周报告 https://www.swsresearch.com/institute_sw/allIndex/analysisIndex :param symbol: choice of {"市场表征", "一级行业", "二级行业", "风格指数"} :type symbol: str :param date: 查询日期; 通过调用 ak.index_analysis_week_month_sw(date="20221104") 接口获取 :type date: str :return: 指数分析 :rtype: pandas.DataFrame
+index_awpr_cx
+    财新数据-指数报告-新经济入职工资溢价水平 https://yun.ccxe.com.cn/indices/nei :return: 新经济入职工资溢价水平 :rtype: pandas.DataFrame
+index_bei_cx
+    财新数据-指数报告-基石经济指数 https://yun.ccxe.com.cn/indices/bei :return: 基石经济指数 :rtype: pandas.DataFrame
+index_bi_cx
+    财新数据-指数报告-基础指数 https://yun.ccxe.com.cn/indices/dei :return: 基础指数 :rtype: pandas.DataFrame
+index_bloomberg_billionaires
+    Bloomberg Billionaires Index https://www.bloomberg.com/billionaires/ :return: 彭博亿万富豪指数 :rtype: pandas.DataFrame
+index_bloomberg_billionaires_hist
+    Bloomberg Billionaires Index https://stats.areppim.com/stats/links_billionairexlists.htm :param year: choice of {"2021", "2019", "2018", ...} :type year: str :return: 彭博亿万富豪指数历史数据 :rtype: pandas.DataFrame
+index_cci_cx
+    财新数据-指数报告-大宗商品指数 https://yun.ccxe.com.cn/indices/nei :return: 大宗商品指数 :rtype: pandas.DataFrame
+index_ci_cx
+    财新数据-指数报告-资本投入指数 https://yun.ccxe.com.cn/indices/nei :return: 资本投入指数 :rtype: pandas.DataFrame
+index_code_id_map_em
+    东方财富-股票和市场代码 https://quote.eastmoney.com/center/gridlist.html#hs_a_board :return: 股票和市场代码 :rtype: dict
+index_component_sw
+    申万宏源研究-指数发布-指数详情-成分股 https://www.swsresearch.com/institute_sw/allIndex/releasedIndex/releasedetail?code=801001&name=%E7%94%B3%E4%B8%8750 :param symbol: 指数代码 :type symbol: str :return: 成分股 :rtype: pandas.DataFrame
+index_csindex_all
+    中证指数网站-指数列表 https://www.csindex.com.cn/#/indices/family/list?index_series=1 Note: 但是不知道数据更新时间 :return: 最新指数的列表, :rtype: pandas.DataFrame
+index_dei_cx
+    财新数据-指数报告-数字经济指数 https://yun.ccxe.com.cn/indices/dei :return: 数字经济指数 :rtype: pandas.DataFrame
+index_detail_cni
+    国证指数-样本详情-指定日期的样本成份 https://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399001 :param symbol: 指数代码 :type symbol: str :return: 指定日期的样本成份 :rtype: pandas.DataFrame
+index_detail_hist_adjust_cni
+    国证指数-样本详情-历史调样 http://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399005 :param symbol: 指数代码 :type symbol: str :return: 历史调样 :rtype: pandas.DataFrame
+index_detail_hist_cni
+    国证指数-样本详情-历史样本 http://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399001 :param symbol: 指数代码; "399001" :type symbol: str :param date: 指定月份; "202201", 为空返回所有数据 :type date: str :return: 历史样本 :rtype: pandas.DataFrame
+index_eri
+    浙江省排污权交易指数 https://zs.zjpwq.net :param symbol: choice of {"月度", "季度"} :type symbol: str :return: 浙江省排污权交易指数 :rtype: pandas.DataFrame
+index_fi_cx
+    财新数据-指数报告-融合指数 https://yun.ccxe.com.cn/indices/dei :return: 融合指数 :rtype: pandas.DataFrame
+index_global_hist_em
+    东方财富网-行情中心-全球指数-历史行情数据 https://quote.eastmoney.com/gb/zsUDI.html :param symbol: 指数名称；可以通过 ak.index_global_spot_em() 获取 :type symbol: str :return: 历史行情数据 :rtype: pandas.DataFrame
+index_global_hist_sina
+    新浪财经-行情中心-环球市场-历史行情 https://finance.sina.com.cn/stock/globalindex/quotes/UKX :param symbol: 指数名称；可以通过 ak.index_global_name_table() 获取 :type symbol: str :return: 环球市场历史行情 :rtype: pandas.DataFrame
+index_global_name_table
+    新浪财经-行情中心-环球市场-名称代码映射表 https://finance.sina.com.cn/stock/globalindex/quotes/UKX :return: 名称代码映射表 :rtype: pandas.DataFrame
+index_global_spot_em
+    东方财富网-行情中心-全球指数-实时行情数据 https://quote.eastmoney.com/center/gridlist.html#global_qtzs :return: 实时行情数据 :rtype: pandas.DataFrame
+index_hist_cni
+    指数历史行情数据 http://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399001 :param symbol: 指数代码 :type symbol: str :param start_date: 开始时间 :type start_date: str :param end_date: 结束时间 :type end_date: str :return: 指数历史行情数据 :rtype: pandas.DataFrame
+index_hist_fund_sw
+    申万宏源研究-申万指数-指数发布-基金指数-历史行情 https://www.swsresearch.com/institute_sw/allIndex/releasedIndex/fundDetail?code=807100 :param symbol: 基金指数代码 :type symbol: str :param period: 周期 :type period: str :return: 历史行情 :rtype: pandas.DataFrame
+index_hist_sw
+    申万宏源研究-指数发布-指数详情-指数历史数据 https://www.swsresearch.com/institute_sw/allIndex/releasedIndex/releasedetail?code=801001&name=%E7%94%B3%E4%B8%8750 :param symbol: 指数代码 :type symbol: str :param period: choice of {"day", "week", "month"} :type period: str :return: 指数历史数据 :rtype: pandas.DataFrame
+index_hog_spot_price
+    行情宝-生猪市场价格指数 https://hqb.nxin.com/pigindex/index.shtml :return: 生猪市场价格指数 :rtype: pandas.DataFrame
+index_ii_cx
+    财新数据-指数报告-产业指数 https://yun.ccxe.com.cn/indices/dei :return: 产业指数 :rtype: pandas.DataFrame
+index_inner_quote_sugar_msweet
+    沐甜科技数据中心-配额内进口糖估算指数 https://www.msweet.com.cn/mtkj/sjzx13/index.html :return: 配额内进口糖估算指数 :rtype: pandas.DataFrame
+index_kq_fashion
+    柯桥时尚指数 http://ss.kqindex.cn:9559/rinder_web_kqsszs/index/index_page.do :param symbol: choice of {'柯桥时尚指数', '时尚创意指数', '时尚设计人才数', '新花型推出数', '创意产品成交数', '创意企业数量', '时尚活跃度指数', '电商运行数', '时尚平台拓展数', '新产品销售额占比', '企业合作占比', '品牌传播费用', '时尚推广度指数', '国际交流合作次数', '企业参展次数', '外商驻点数量变化', '时尚评价指数'} :type symbol: str :return: 柯桥时尚指数及其子项数据 :rtype: pandas.DataFrame
+index_kq_fz
+    中国柯桥纺织指数 http://www.kqindex.cn/flzs/jiage :param symbol: choice of {'价格指数', '景气指数', '外贸指数'} :type symbol: str :return: 中国柯桥纺织指数 :rtype: pandas.DataFrame
+index_li_cx
+    财新数据-指数报告-劳动力投入指数 https://yun.ccxe.com.cn/indices/nei :return: 劳动力投入指数 :rtype: pandas.DataFrame
+index_min_sw
+    申万宏源研究-指数发布-指数详情-指数分时数据 https://www.swsresearch.com/institute_sw/allIndex/releasedIndex/releasedetail?code=801001&name=%E7%94%B3%E4%B8%8750 :param symbol: 指数代码 :type symbol: str :return: 指数分时数据 :rtype: pandas.DataFrame
+index_neaw_cx
+    财新数据-指数报告-新经济行业入职平均工资水平 https://yun.ccxe.com.cn/indices/nei :return: 新经济行业入职平均工资水平 :rtype: pandas.DataFrame
+index_neei_cx
+    财新数据-指数报告-新动能指数 https://yun.ccxe.com.cn/indices/neei :return: 新动能指数 :rtype: pandas.DataFrame
+index_nei_cx
+    财新数据-指数报告-中国新经济指数 https://yun.ccxe.com.cn/indices/nei :return: 中国新经济指数 :rtype: pandas.DataFrame
+index_news_sentiment_scope
+    数库-A股新闻情绪指数 https://www.chinascope.com/reasearch.html :return: A股新闻情绪指数 :rtype: pandas.DataFrame
+index_option_1000index_min_qvix
+    中证1000股指 期权波动率指数 QVIX-分时 http://1.optbbs.com/s/vix.shtml?Index1000 :return: 中证1000股指 期权波动率指数 QVIX-分时 :rtype: pandas.DataFrame
+index_option_1000index_qvix
+    中证1000股指 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?Index1000 :return: 中证1000股指 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_option_100etf_min_qvix
+    深证100ETF 期权波动率指数 QVIX-分时 http://1.optbbs.com/s/vix.shtml?100ETF :return: 深证100ETF 期权波动率指数 QVIX-分时 :rtype: pandas.DataFrame
+index_option_100etf_qvix
+    深证100ETF 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?100ETF :return: 深证100ETF 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_option_300etf_min_qvix
+    300 ETF 期权波动率指数 QVIX-分时 http://1.optbbs.com/s/vix.shtml?300ETF :return: 300 ETF 期权波动率指数 QVIX-分时 :rtype: pandas.DataFrame
+index_option_300etf_qvix
+    300 ETF 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?300ETF :return: 300 ETF 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_option_300index_min_qvix
+    中证300股指 期权波动率指数 QVIX-分时 http://1.optbbs.com/s/vix.shtml?Index :return: 中证300股指 期权波动率指数 QVIX-分时 :rtype: pandas.DataFrame
+index_option_300index_qvix
+    中证300股指 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?Index :return: 中证300股指 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_option_500etf_min_qvix
+    500 ETF 期权波动率指数 QVIX-分时 http://1.optbbs.com/s/vix.shtml?500ETF :return: 500 ETF 期权波动率指数 QVIX-分时 :rtype: pandas.DataFrame
+index_option_500etf_qvix
+    500 ETF 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?500ETF :return: 500 ETF 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_option_50etf_min_qvix
+    50 ETF 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?50ETF :return: 50 ETF 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_option_50etf_qvix
+    50ETF 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?50ETF :return: 50ETF 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_option_50index_min_qvix
+    上证50股指 期权波动率指数 QVIX-分时 http://1.optbbs.com/s/vix.shtml?50index :return: 上证50股指 期权波动率指数 QVIX-分时 :rtype: pandas.DataFrame
+index_option_50index_qvix
+    上证50股指 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?50index :return: 上证50股指 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_option_cyb_min_qvix
+    创业板 期权波动率指数 QVIX-分时 http://1.optbbs.com/s/vix.shtml?CYB :return: 创业板 期权波动率指数 QVIX-分时 :rtype: pandas.DataFrame
+index_option_cyb_qvix
+    创业板 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?CYB :return: 创业板 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_option_kcb_min_qvix
+    科创板 期权波动率指数 QVIX-分时 http://1.optbbs.com/s/vix.shtml?KCB :return: 科创板 期权波动率指数 QVIX-分时 :rtype: pandas.DataFrame
+index_option_kcb_qvix
+    科创板 期权波动率指数 QVIX http://1.optbbs.com/s/vix.shtml?KCB :return: 科创板 期权波动率指数 QVIX :rtype: pandas.DataFrame
+index_outer_quote_sugar_msweet
+    沐甜科技数据中心-配额外进口糖估算指数 https://www.msweet.com.cn/mtkj/sjzx13/index.html :return: 配额内进口糖估算指数 :rtype: pandas.DataFrame
+index_pmi_com_cx
+    财新数据-指数报告-财新中国 PMI-综合 PMI https://yun.ccxe.com.cn/indices/pmi :return: 财新中国 PMI-综合 PMI :rtype: pandas.DataFrame
+index_pmi_man_cx
+    财新数据-指数报告-财新中国 PMI-制造业 PMI https://yun.ccxe.com.cn/indices/pmi :return: 财新中国 PMI-制造业 PMI :rtype: pandas.DataFrame
+index_pmi_ser_cx
+    财新数据-指数报告-财新中国 PMI-服务业 PMI https://yun.ccxe.com.cn/indices/pmi :return: 财新中国 PMI-服务业 PMI :rtype: pandas.DataFrame
+index_price_cflp
+    中国公路物流运价指数 http://index.0256.cn/expx.htm :param symbol: choice of {"周指数", "月指数", "季度指数", "年度指数"} :type symbol: str :return: 中国公路物流运价指数 :rtype: pandas.DataFrame
+index_qli_cx
+    财新数据-指数报告-高质量因子 https://yun.ccxe.com.cn/indices/qli :return: 高质量因子 :rtype: pandas.DataFrame
+index_realtime_fund_sw
+    申万宏源研究-申万指数-指数发布-基金指数-实时行情 https://www.swsresearch.com/institute_sw/allIndex/releasedIndex :param symbol: choice of {"基础一级", "基础二级", "基础三级", "特色指数"} :type symbol: str :return: 基金指数-实时行情 :rtype: pandas.DataFrame
+index_realtime_sw
+    申万宏源研究-指数系列 https://www.swsresearch.com/institute_sw/allIndex/releasedIndex :param symbol: choice of {"市场表征", "一级行业", "二级行业", "风格指数", "大类风格指数", "金创指数"} :type symbol: str :return: 指数系列实时行情数据 :rtype: pandas.DataFrame
+index_si_cx
+    财新数据-指数报告-溢出指数 https://yun.ccxe.com.cn/indices/dei :return: 溢出指数 :rtype: pandas.DataFrame
+index_stock_cons
+    最新股票指数的成份股目录 https://vip.stock.finance.sina.com.cn/corp/view/vII_NewestComponent.php?page=1&indexid=399639 :param symbol: 指数代码, 可以通过 ak.index_stock_info() 函数获取 :type symbol: str :return: 最新股票指数的成份股目录 :rtype: pandas.DataFrame
+index_stock_cons_csindex
+    中证指数网站-成份股目录 https://www.csindex.com.cn/zh-CN/indices/index-detail/000300 :param symbol: 指数代码, 可以通过 ak.index_stock_info() 函数获取 :type symbol: str :return: 最新指数的成份股 :rtype: pandas.DataFrame
+index_stock_cons_sina
+    新浪新版股票指数成份页面, 目前该接口可获取指数数量较少 https://vip.stock.finance.sina.com.cn/mkt/#zhishu_000040 :param symbol: 指数代码 :type symbol: str :return: 指数的成份股 :rtype: pandas.DataFrame
+index_stock_cons_weight_csindex
+    中证指数网站-样本权重 https://www.csindex.com.cn/zh-CN/indices/index-detail/000300 :param symbol: 指数代码, 可以通过 ak.index_stock_info() 接口获取 :type symbol: str :return: 最新指数的成份股权重 :rtype: pandas.DataFrame
+index_stock_info
+    聚宽-指数数据-指数列表 https://www.joinquant.com/data/dict/indexData :return: 指数信息的数据框 :rtype: pandas.DataFrame
+index_sugar_msweet
+    沐甜科技数据中心-中国食糖指数 https://www.msweet.com.cn/mtkj/sjzx13/index.html :return: 中国食糖指数 :rtype: pandas.DataFrame
+index_ti_cx
+    财新数据-指数报告-科技投入指数 https://yun.ccxe.com.cn/indices/nei :return: 科技投入指数 :rtype: pandas.DataFrame
+index_us_stock_sina
+    新浪财经-美股指数行情 https://stock.finance.sina.com.cn/usstock/quotes/.IXIC.html :param symbol: choice of {".IXIC", ".DJI", ".INX", ".NDX"} :type symbol: str :return: 美股指数行情 :rtype: pandas.DataFrame
+index_volume_cflp
+    中国公路物流运量指数 http://index.0256.cn/expx.htm :param symbol: choice of {"月指数", "季度指数", "年度指数"} :type symbol: str :return: 中国公路物流运量指数 :rtype: pandas.DataFrame
+index_yw
+    义乌小商品指数 https://www.ywindex.com/Home/Product/index/ :param symbol: choice of {"周价格指数", "月价格指数", "月景气指数"} :type symbol: str :return: 指数结果 :rtype: pandas.DataFrame
+index_zh_a_hist
+    东方财富网-中国股票指数-行情数据 https://quote.eastmoney.com/zz/2.000859.html :param symbol: 指数代码 :type symbol: str :param period: choice of {'daily', 'weekly', 'monthly'} :type period: str :param start_date: 开始日期 :type start_date: str :param end_date: 结束日期 :type end_date: str :return: 行情数据 :rtype: pandas.DataFrame
+index_zh_a_hist_min_em
+    东方财富网-指数数据-每日分时行情 https://quote.eastmoney.com/center/hszs.html :param symbol: 指数代码 :type symbol: str :param period: choice of {'1', '5', '15', '30', '60'} :type period: str :param start_date: 开始日期 :type start_date: str :param end_date: 结束日期 :type end_date: str :return: 每日分时行情 :rtype: pandas.DataFrame
+macro_china_agricultural_index
+    农副指数 https://data.eastmoney.com/cjsj/hyzs_list_EMI00662543.html :return: 农副指数 :rtype: pandas.DataFrame
+macro_china_bdti_index
+    原油运输指数 https://data.eastmoney.com/cjsj/hyzs_list_EMI00107668.html :return: 原油运输指数 :rtype: pandas.DataFrame
+macro_china_bsi_index
+    超灵便型船运价指数 https://data.eastmoney.com/cjsj/hyzs_list_EMI00107667.html :return: 超灵便型船运价指数 :rtype: pandas.DataFrame
+macro_china_commodity_price_index
+    大宗商品价格 https://data.eastmoney.com/cjsj/hyzs_list_EMI00662535.html :return: 大宗商品价格 :rtype: pandas.DataFrame
+macro_china_construction_index
+    建材指数 https://data.eastmoney.com/cjsj/hyzs_list_EMI00662541.html :return: 建材指数 :rtype: pandas.DataFrame
+macro_china_construction_price_index
+    建材价格指数 https://data.eastmoney.com/cjsj/hyzs_list_EMI00237146.html :return: 建材价格指数 :rtype: pandas.DataFrame
+macro_china_energy_index
+    能源指数 https://data.eastmoney.com/cjsj/hyzs_list_EMI00662539.html :return: 能源指数 :rtype: pandas.DataFrame
+macro_china_enterprise_boom_index
+    https://data.eastmoney.com/cjsj/qyjqzs.html 中国-企业景气及企业家信心指数 :return: 企业景气及企业家信心指数 :rtype: pandas.DataFrame
+macro_china_freight_index
+    新浪财经-中国宏观经济数据-航贸运价指数 https://finance.sina.com.cn/mac/#industry-22-0-31-2 :return: 航贸运价指数 :rtype: pandas.DataFrame
+macro_china_lpi_index
+    物流景气指数 https://data.eastmoney.com/cjsj/hyzs_list_EMI00352262.html :return: 物流景气指数 :rtype: pandas.DataFrame
+macro_china_retail_price_index
+    商品零售价格指数 https://finance.sina.com.cn/mac/#price-12-0-31-1 :return: 商品零售价格指数 :rtype: pandas.DataFrame
+macro_china_yw_electronic_index
+    义乌小商品指数-电子元器件 https://data.eastmoney.com/cjsj/hyzs_list_EMI00055551.html :return: 义乌小商品指数-电子元器件 :rtype: pandas.DataFrame
+macro_global_sox_index
+    费城半导体指数 https://data.eastmoney.com/cjsj/hyzs_list_EMI00055562.html :return: 费城半导体指数 :rtype: pandas.DataFrame
+macro_usa_house_price_index
+    美国FHFA房价指数月率报告, 数据区间从 19910301-至今 https://datacenter.jin10.com/reportType/dc_usa_house_price_index :return: 美国FHFA房价指数月率报告 :rtype: pandas.DataFrame
+macro_usa_nahb_house_market_index
+    美国NAHB房产市场指数报告, 数据区间从 19850201-至今 https://datacenter.jin10.com/reportType/dc_usa_nahb_house_market_index :return: 美国NAHB房产市场指数报告 :rtype: pandas.DataFrame
+qdii_a_index_jsl
+    集思录-T+0 QDII-亚洲市场-亚洲指数 https://www.jisilu.cn/data/qdii/#qdiia :return: T+0 QDII-亚洲市场-亚洲指数 :rtype: pandas.DataFrame
+qdii_e_index_jsl
+    集思录-T+0 QDII-欧美市场-欧美指数 https://www.jisilu.cn/data/qdii/#qdiia :return: T+0 QDII-亚洲市场 :rtype: pandas.DataFrame
+stock_board_concept_index_ths
+    同花顺-板块-概念板块-指数数据 https://q.10jqka.com.cn/gn/detail/code/301558/ :param start_date: 开始时间 :type start_date: str :param end_date: 结束时间 :type end_date: str :param symbol: 指数数据 :type symbol: str :return: 指数数据 :rtype: pandas.DataFrame
+stock_board_industry_index_ths
+    同花顺-板块-行业板块-指数数据 https://q.10jqka.com.cn/thshy/detail/code/881270/ :param start_date: 开始时间 :type start_date: str :param end_date: 结束时间 :type end_date: str :param symbol: 指数数据 :type symbol: str :return: 指数数据 :rtype: pandas.DataFrame
+stock_buffett_index_lg
+    乐估乐股-底部研究-巴菲特指标 https://legulegu.com/stockdata/marketcap-gdp :return: 巴菲特指标 :rtype: pandas.DataFrame
+stock_hk_index_daily_em
+    东方财富网-港股-股票指数数据 https://quote.eastmoney.com/gb/zsHSTECF2L.html :param symbol: 港股指数代码; 可以通过 ak.stock_hk_index_spot_em() 获取 :type symbol: str :return: 指数数据 :rtype: pandas.DataFrame
+stock_hk_index_daily_sina
+    新浪财经-港股指数-历史行情数据 https://stock.finance.sina.com.cn/hkstock/quotes/CES100.html :param symbol: CES100, 港股指数代码 :type symbol: str :return: 历史行情数据 :rtype: pandas.DataFrame
+stock_hk_index_spot_em
+    东方财富网-行情中心-港股-指数实时行情 https://quote.eastmoney.com/center/gridlist.html#hk_index :return: 指数行情 :rtype: pandas.DataFrame
+stock_hk_index_spot_sina
+    新浪财经-行情中心-港股指数 大量采集会被目标网站服务器封禁 IP, 如果被封禁 IP, 请 10 分钟后再试 https://vip.stock.finance.sina.com.cn/mkt/#zs_hk :return: 所有指数的实时行情数据 :rtype: pandas.DataFrame
+stock_index_pb_lg
+    乐咕乐股-指数市净率 https://legulegu.com/stockdata/sz50-pb :param symbol: choice of {"上证50", "沪深300", "上证380", "创业板50", "中证500", "上证180", "深证红利", "深证100", "中证1000", "上证红利", "中证100", "中证800"} :type symbol: str :return: 指定指数的市净率数据 :rtype: pandas.DataFrame
+stock_index_pe_lg
+    乐咕乐股-指数市盈率 https://legulegu.com/stockdata/sz50-ttm-lyr :param symbol: choice of {"上证50", "沪深300", "上证380", "创业板50", "中证500", "上证180", "深证红利", "深证100", "中证1000", "上证红利", "中证100", "中证800"} :type symbol: str :return: 指定指数的市盈率数据 :rtype: pandas.DataFrame
+stock_zh_index_daily
+    新浪财经-指数-历史行情数据, 大量抓取容易封 IP https://finance.sina.com.cn/realstock/company/sh000909/nc.shtml :param symbol: sz399998, 指定指数代码 :type symbol: str :return: 历史行情数据 :rtype: pandas.DataFrame
+stock_zh_index_daily_em
+    东方财富网-股票指数数据 https://quote.eastmoney.com/center/hszs.html :param symbol: 带市场标识的指数代码; sz: 深交所, sh: 上交所, csi: 中信指数 + id(000905) :type symbol: str :param start_date: 开始时间 :type start_date: str :param end_date: 结束时间 :type end_date: str :return: 指数数据 :rtype: pandas.DataFrame
+stock_zh_index_daily_tx
+    腾讯证券-日频-股票或者指数历史数据 作为 ak.stock_zh_index_daily() 的补充, 因为在新浪中有部分指数数据缺失 注意都是: 前复权, 不同网站复权方式不同, 不可混用数据 https://gu.qq.com/sh000919/zs :param symbol: 带市场标识的股票或者指数代码 :type symbol: str :return: 前复权的股票和指数数据 :rtype: pandas.DataFrame
+stock_zh_index_hist_csindex
+    中证指数-具体指数-历史行情数据 P.S. 只有收盘价，正常情况下不应使用该接口，除非指数只有中证网站有 https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374 :param symbol: 指数代码; e.g., H30374 :type symbol: str :param start_date: 开始日期 :type start_date: str :param end_date: 结束日期 :type end_date: str :return: 包含日期和收盘价的指数数据 :rtype: pandas.DataFrame
+stock_zh_index_spot_em
+    东方财富网-行情中心-沪深京指数 https://quote.eastmoney.com/center/gridlist.html#index_sz :param symbol: "上证系列指数"; choice of {"沪深重要指数", "上证系列指数", "深证系列指数", "指数成份", "中证系列指数"} :type symbol: str :return: 指数的实时行情数据 :rtype: pandas.DataFrame
+stock_zh_index_spot_sina
+    新浪财经-行情中心首页-A股-分类-所有指数 大量采集会被目标网站服务器封禁 IP, 如果被封禁 IP, 请 10 分钟后再试 https://vip.stock.finance.sina.com.cn/mkt/#hs_s :return: 所有指数的实时行情数据 :rtype: pandas.DataFrame
+stock_zh_index_value_csindex
+    中证指数-指数估值数据 https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374 :param symbol: 指数代码; e.g., H30374 :type symbol: str :return: 指数估值数据 :rtype: pandas.DataFrame
+sw_index_first_info
+    乐咕乐股-申万一级-分类 https://legulegu.com/stockdata/sw-industry-overview#level1 :return: 分类 :rtype: pandas.DataFrame
+sw_index_second_info
+    乐咕乐股-申万二级-分类 https://legulegu.com/stockdata/sw-industry-overview#level1 :return: 分类 :rtype: pandas.DataFrame
+sw_index_third_cons
+    乐咕乐股-申万三级-行业成份 https://legulegu.com/stockdata/index-composition?industryCode=801120.SI :param symbol: 三级行业的行业代码 :type symbol: str :return: 行业成份 :rtype: pandas.DataFrame
+sw_index_third_info
+    乐咕乐股-申万三级-分类 https://legulegu.com/stockdata/sw-industry-overview#level1 :return: 分类 :rtype: pandas.DataFrame

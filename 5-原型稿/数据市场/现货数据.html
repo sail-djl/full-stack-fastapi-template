@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>现货数据管理</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #faad14 0%, #d48806 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Tab 样式 */
+        .tabs-container {
+            background: white;
+            border-radius: 8px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 2px solid #f0f0f0;
+            background: #fafafa;
+            padding: 0 20px;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .tab-item {
+            padding: 16px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-size: 14px;
+            color: #666;
+            position: relative;
+        }
+
+        .tab-item:hover {
+            color: #faad14;
+            background: rgba(250, 173, 20, 0.05);
+        }
+
+        .tab-item.active {
+            color: #faad14;
+            border-bottom-color: #faad14;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            padding: 24px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 搜索筛选区 */
+        .filter-section {
+            background: #fafafa;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-item input:focus,
+        .filter-item select:focus {
+            outline: none;
+            border-color: #faad14;
+            box-shadow: 0 0 0 2px rgba(250, 173, 20, 0.2);
+        }
+
+        .filter-item input {
+            width: 200px;
+        }
+
+        .filter-item select {
+            width: 150px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 6px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #333;
+        }
+
+        .btn:hover {
+            border-color: #faad14;
+            color: #faad14;
+        }
+
+        .btn-primary {
+            background: #faad14;
+            border-color: #faad14;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ffc53d;
+            border-color: #ffc53d;
+        }
+
+        .btn-success {
+            background: #52c41a;
+            border-color: #52c41a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #73d13d;
+            border-color: #73d13d;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* 表格样式 */
+        .table-container {
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #fafafa;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #262626;
+            border-bottom: 1px solid #f0f0f0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #595959;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .positive {
+            color: #f5222d;
+        }
+
+        .negative {
+            color: #52c41a;
+        }
+
+        /* 操作列 */
+        .action-link {
+            color: #faad14;
+            cursor: pointer;
+            margin: 0 8px;
+            text-decoration: none;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pagination-btn {
+            padding: 4px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: #faad14;
+            color: #faad14;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-input {
+            width: 50px;
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-item {
+                width: 100%;
+            }
+
+            .filter-item input,
+            .filter-item select {
+                width: 100%;
+            }
+
+            .tabs-header {
+                overflow-x: auto;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🥇 现货数据管理</h1>
+            <p>上海黄金交易所现货数据管理平台 · 数据同步 · 查询 · 导出</p>
+        </div>
+
+        <!-- Tab 容器 -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <div class="tab-item active" onclick="switchTab('sge_basic')">黄金现货基础信息</div>
+                <div class="tab-item" onclick="switchTab('sge_daily')">上海黄金现货日行情</div>
+            </div>
+
+            <!-- Tab 1: 黄金现货基础信息 -->
+            <div id="tab-sge_basic" class="tab-content active">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>品种代码：</label>
+                        <input type="text" placeholder="如：Au99.95, Au99.99" id="sge_basic-ts_code">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('sge_basic')">查询</button>
+                        <button class="btn" onclick="resetFilter('sge_basic')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('sge_basic')">同步数据</button>
+                        <button class="btn" onclick="exportData('sge_basic')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>品种代码</th>
+                                    <th>品种名称</th>
+                                    <th>交易类型</th>
+                                    <th>交易单位(克/手)</th>
+                                    <th>报价单位</th>
+                                    <th>最小变动价位</th>
+                                    <th>价格波动限制</th>
+                                    <th>最小报价量(手)</th>
+                                    <th>最大报价量(手)</th>
+                                    <th>交易期限</th>
+                                    <th>保证金比例</th>
+                                    <th>违约金比例(%)</th>
+                                    <th>上市日期</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Au99.95</td>
+                                    <td>黄金9995</td>
+                                    <td>现货</td>
+                                    <td class="text-right">1000</td>
+                                    <td class="text-right">元/克</td>
+                                    <td class="text-right">0.01</td>
+                                    <td class="text-right">±5%</td>
+                                    <td class="text-right">1</td>
+                                    <td class="text-right">500</td>
+                                    <td>T+0</td>
+                                    <td class="text-right">10%</td>
+                                    <td class="text-right">0.2</td>
+                                    <td>2002-10-30</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_basic', 'Au99.95')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Au99.99</td>
+                                    <td>黄金9999</td>
+                                    <td>现货</td>
+                                    <td class="text-right">1000</td>
+                                    <td class="text-right">元/克</td>
+                                    <td class="text-right">0.01</td>
+                                    <td class="text-right">±5%</td>
+                                    <td class="text-right">1</td>
+                                    <td class="text-right">50000</td>
+                                    <td>T+0</td>
+                                    <td class="text-right">10%</td>
+                                    <td class="text-right">0.2</td>
+                                    <td>2004-08-16</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_basic', 'Au99.99')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Au(T+D)</td>
+                                    <td>黄金延期</td>
+                                    <td>延期交收</td>
+                                    <td class="text-right">1000</td>
+                                    <td class="text-right">元/克</td>
+                                    <td class="text-right">0.01</td>
+                                    <td class="text-right">±7%</td>
+                                    <td class="text-right">1</td>
+                                    <td class="text-right">200</td>
+                                    <td>T+D</td>
+                                    <td class="text-right">8%</td>
+                                    <td class="text-right">0.15</td>
+                                    <td>2004-08-16</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_basic', 'Au(T+D)')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Pt99.95</td>
+                                    <td>铂金9995</td>
+                                    <td>现货</td>
+                                    <td class="text-right">1000</td>
+                                    <td class="text-right">元/克</td>
+                                    <td class="text-right">0.01</td>
+                                    <td class="text-right">±5%</td>
+                                    <td class="text-right">1</td>
+                                    <td class="text-right">1000</td>
+                                    <td>T+0</td>
+                                    <td class="text-right">10%</td>
+                                    <td class="text-right">0.2</td>
+                                    <td>2003-08-01</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_basic', 'Pt99.95')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Ag(T+D)</td>
+                                    <td>白银延期</td>
+                                    <td>延期交收</td>
+                                    <td class="text-right">1000</td>
+                                    <td class="text-right">元/千克</td>
+                                    <td class="text-right">1</td>
+                                    <td class="text-right">±7%</td>
+                                    <td class="text-right">1</td>
+                                    <td class="text-right">2000</td>
+                                    <td>T+D</td>
+                                    <td class="text-right">8%</td>
+                                    <td class="text-right">0.15</td>
+                                    <td>2004-08-16</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_basic', 'Ag(T+D)')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 15 条记录，每页 15 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="1">
+                            <span>页，共 1 页</span>
+                            <button class="pagination-btn" disabled>下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: 上海黄金现货日行情 -->
+            <div id="tab-sge_daily" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>合约代码：</label>
+                        <input type="text" placeholder="如：Au99.95, Au99.99" id="sge_daily-ts_code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="sge_daily-trade_date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="sge_daily-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="sge_daily-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('sge_daily')">查询</button>
+                        <button class="btn" onclick="resetFilter('sge_daily')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('sge_daily')">同步数据</button>
+                        <button class="btn" onclick="exportData('sge_daily')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>合约代码</th>
+                                    <th>交易日期</th>
+                                    <th>收盘价(元/克)</th>
+                                    <th>开盘价(元/克)</th>
+                                    <th>最高价(元/克)</th>
+                                    <th>最低价(元/克)</th>
+                                    <th>加权平均价(元/克)</th>
+                                    <th>涨跌点位(元/克)</th>
+                                    <th>涨跌幅</th>
+                                    <th>成交量(千克)</th>
+                                    <th>成交金额(元)</th>
+                                    <th>市场持仓</th>
+                                    <th>交收量</th>
+                                    <th>持仓方向</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Au99.95</td>
+                                    <td>2022-03-11</td>
+                                    <td class="text-right">403.30</td>
+                                    <td class="text-right">403.20</td>
+                                    <td class="text-right">403.30</td>
+                                    <td class="text-right">403.20</td>
+                                    <td class="text-right">403.25</td>
+                                    <td class="text-right positive">+0.10</td>
+                                    <td class="text-right positive">+0.02%</td>
+                                    <td class="text-right">24.00</td>
+                                    <td class="text-right">9,678,000</td>
+                                    <td class="text-right">-</td>
+                                    <td class="text-right">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_daily', 'Au99.95-2022-03-11')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Au99.99</td>
+                                    <td>2022-03-11</td>
+                                    <td class="text-right">403.60</td>
+                                    <td class="text-right">405.97</td>
+                                    <td class="text-right">408.00</td>
+                                    <td class="text-right">402.80</td>
+                                    <td class="text-right">404.50</td>
+                                    <td class="text-right negative">-2.37</td>
+                                    <td class="text-right negative">-0.58%</td>
+                                    <td class="text-right">13,667.66</td>
+                                    <td class="text-right">5,525,000,000</td>
+                                    <td class="text-right">-</td>
+                                    <td class="text-right">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_daily', 'Au99.99-2022-03-11')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Au(T+D)</td>
+                                    <td>2022-03-11</td>
+                                    <td class="text-right">403.22</td>
+                                    <td class="text-right">405.01</td>
+                                    <td class="text-right">407.70</td>
+                                    <td class="text-right">402.53</td>
+                                    <td class="text-right">404.50</td>
+                                    <td class="text-right negative">-1.79</td>
+                                    <td class="text-right negative">-0.44%</td>
+                                    <td class="text-right">27,196.00</td>
+                                    <td class="text-right">11,000,000,000</td>
+                                    <td class="text-right">125,000</td>
+                                    <td class="text-right">1,200</td>
+                                    <td class="text-center">空支付给多</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_daily', 'Au(T+D)-2022-03-11')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Pt99.95</td>
+                                    <td>2022-03-11</td>
+                                    <td class="text-right">227.04</td>
+                                    <td class="text-right">228.00</td>
+                                    <td class="text-right">228.00</td>
+                                    <td class="text-right">226.30</td>
+                                    <td class="text-right">227.20</td>
+                                    <td class="text-right negative">-0.96</td>
+                                    <td class="text-right negative">-0.42%</td>
+                                    <td class="text-right">384.00</td>
+                                    <td class="text-right">87,200,000</td>
+                                    <td class="text-right">-</td>
+                                    <td class="text-right">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_daily', 'Pt99.95-2022-03-11')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Ag(T+D)</td>
+                                    <td>2022-03-11</td>
+                                    <td class="text-right">5.134</td>
+                                    <td class="text-right">5.182</td>
+                                    <td class="text-right">5.185</td>
+                                    <td class="text-right">5.109</td>
+                                    <td class="text-right">5.150</td>
+                                    <td class="text-right negative">-0.048</td>
+                                    <td class="text-right negative">-0.93%</td>
+                                    <td class="text-right">2,428,664.00</td>
+                                    <td class="text-right">12,500,000,000</td>
+                                    <td class="text-right">8,500,000</td>
+                                    <td class="text-right">45,000</td>
+                                    <td class="text-center">空支付给多</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('sge_daily', 'Ag(T+D)-2022-03-11')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 12,456 条记录，每页 15 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="831">
+                            <span>页，共 831 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab切换功能
+        function switchTab(tabKey) {
+            // 隐藏所有tab内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 移除所有tab项的active状态
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 显示选中的tab内容
+            document.getElementById('tab-' + tabKey).classList.add('active');
+            
+            // 设置选中的tab项为active
+            event.target.classList.add('active');
+        }
+
+        // 查询数据
+        function queryData(type) {
+            console.log('查询数据:', type);
+            alert('查询功能待实现');
+        }
+
+        // 重置筛选
+        function resetFilter(type) {
+            const inputs = document.querySelectorAll(`#tab-${type} input, #tab-${type} select`);
+            inputs.forEach(input => {
+                if (input.type === 'text' || input.type === 'date' || input.type === 'month') {
+                    input.value = '';
+                } else if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                }
+            });
+        }
+
+        // 同步数据
+        function syncData(type) {
+            console.log('同步数据:', type);
+            if (confirm('确定要同步该类型的数据吗？')) {
+                alert('数据同步任务已提交，请稍后查看结果');
+            }
+        }
+
+        // 导出数据
+        function exportData(type) {
+            console.log('导出数据:', type);
+            alert('导出功能待实现');
+        }
+
+        // 查看详情
+        function viewDetail(type, key) {
+            console.log('查看详情:', type, key);
+            alert(`查看 ${type} 类型的数据详情，键值：${key}`);
+        }
+
+        // 初始化：设置默认日期
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                if (!input.value && input.id.includes('date')) {
+                    input.value = today;
+                }
+            });
+        };
+    </script>
+</body>
+</html>
+

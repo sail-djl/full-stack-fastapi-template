@@ -1,0 +1,4 @@
+cd E:\finance\web ; yarn start
+
+cd E:\finance\api\backend ; $env:ENV_PROFILE="local" ; uv run python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 2>&1 | Tee-Object -FilePath "logs\uvicorn.log"
+

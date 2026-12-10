@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>市场联动雷达 (六维修正版) - 航融金融平台</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+
+        
+        /* Methodology Drawer Trigger */
+        .method-trigger {
+            position: absolute;
+            top: 24px;
+            right: 32px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: serif;
+            font-style: italic;
+            transition: all 0.3s;
+        }
+        
+        .method-trigger:hover {
+            background: white;
+            color: #1890ff;
+            transform: scale(1.1);
+        }
+
+        /* Right Drawer */
+        .drawer-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 2000;
+        }
+        
+        .drawer-overlay.active { display: block; }
+
+        .drawer-panel {
+            position: fixed;
+            top: 0; right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 16px rgba(0,0,0,0.1);
+            z-index: 2001;
+            transition: right 0.3s ease-out;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer-panel.active { right: 0; }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .drawer-title { font-size: 18px; font-weight: 600; color: #262626; }
+        .drawer-close { cursor: pointer; font-size: 20px; color: #999; border: none; background: none; }
+        
+        /* Drawer Content Styles */
+        .method-section { margin-bottom: 32px; }
+        .method-h3 { font-size: 15px; font-weight: 600; color: #1890ff; margin-bottom: 12px; border-left: 3px solid #1890ff; padding-left: 8px; }
+        
+        .phase-card {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #eee;
+        }
+        
+        .phase-card.highlight { border: 2px solid #1890ff; background: #e6f7ff; }
+        
+        .p-head { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 600; }
+        .p-row { display: flex; font-size: 12px; margin-bottom: 4px; line-height: 1.5; }
+        .p-label { color: #999; width: 60px; flex-shrink: 0; }
+        .p-val { color: #333; }
+        
+        .trap-item {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            padding-left: 12px;
+            position: relative;
+        }
+        
+        .trap-item::before { content: "❌"; position: absolute; left: -4px; font-size: 10px; top: 2px; }
+        
+        .perm-table { width: 100%; font-size: 12px; border-collapse: collapse; margin-top: 8px; }
+        .perm-table th { text-align: left; color: #999; padding: 4px; border-bottom: 1px solid #eee; }
+        .perm-table td { padding: 6px 4px; border-bottom: 1px solid #f5f5f5; color: #333; }
+
+        /* History Playback Control */
+        .playback-control {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .play-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1890ff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .play-btn:hover { background: #40a9ff; transform: scale(1.05); }
+        .play-btn.paused { background: #faad14; }
+
+        .slider-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+        }
+
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .time-display {
+            min-width: 180px;
+            text-align: right;
+        }
+
+        .time-date {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1890ff;
+            font-family: monospace;
+        }
+
+        .time-phase {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* Phase Strip */
+        .phase-strip {
+            display: flex;
+            height: 6px;
+            width: 100%;
+            margin-top: 8px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .phase-segment {
+            height: 100%;
+            transition: all 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .phase-segment:hover { opacity: 0.8; height: 10px; margin-top: -2px; }
+
+        /* Structured Diagnosis */
+        .diag-box {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: #fafafa;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .diag-row { display: flex; align-items: baseline; }
+        .diag-label { color: #999; width: 36px; flex-shrink: 0; }
+        .diag-content { color: #333; line-height: 1.4; }
+        .diag-conclusion .diag-content { font-weight: 600; color: #1890ff; }
+        .diag-risk .diag-content { color: #faad14; }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 15px;
+        }
+
+        /* 核心雷达区域 */
+        .radar-container {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 24px;
+        }
+
+        .radar-status-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 16px;
+            background: #f0f5ff;
+            border-radius: 8px;
+            border: 1px solid #adc6ff;
+        }
+
+        .status-group {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .risk-stance-bar {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .status-label {
+            color: #666;
+        }
+
+        .status-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .status-neutral { color: #1890ff; }
+        .status-improving { color: #cf1322; }
+        
+        .consistency-tag {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .tag-match { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        .tag-mismatch { background: #fffbe6; color: #faad14; border: 1px solid #ffe58f; }
+
+        /* 子雷达网格区域 */
+        .sub-radars-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .sub-radar-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sub-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .sub-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1890ff;
+        }
+
+        .sub-chart-container {
+            width: 100%;
+            height: 250px;
+        }
+
+        .sub-metrics-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        .mini-metric {
+            text-align: center;
+            background: #fafafa;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .mini-val {
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #262626;
+            border-left: 4px solid #1890ff;
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        #radarChart {
+            width: 100%;
+            height: 600px;
+        }
+
+        .radar-legend {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .legend-item {
+            margin-bottom: 20px;
+        }
+
+        /* Methodology Drawer Styles */
+        .method-trigger {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.3s;
+        }
+
+        .method-trigger:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 998;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .drawer-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background: white;
+            z-index: 999;
+            box-shadow: -2px 0 8px rgba(0,0,0,0.15);
+            transition: right 0.3s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer-open .drawer-overlay {
+            display: block;
+            opacity: 1;
+        }
+
+        .drawer-open .drawer-panel {
+            right: 0;
+        }
+
+        .drawer-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .drawer-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .drawer-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .drawer-close:hover {
+            color: #666;
+        }
+
+        .method-section {
+            padding: 24px;
+            border-bottom: 1px solid #f0f0f0;
+            overflow-y: auto;
+        }
+
+        .method-h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f1f1f;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .method-h3::before {
+            content: '';
+            width: 3px;
+            height: 14px;
+            background: #1890ff;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+
+        .phase-card {
+            background: #fafafa;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .p-head {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .p-row {
+            display: flex;
+            margin-bottom: 4px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .p-label {
+            color: #999;
+            width: 60px;
+            flex-shrink: 0;
+        }
+
+        .p-val {
+            color: #595959;
+        }
+
+        .perm-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .perm-table th {
+            text-align: left;
+            background: #fafafa;
+            padding: 8px;
+            color: #999;
+            font-weight: normal;
+        }
+
+        .perm-table td {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #595959;
+        }
+
+        /* 布局容器 */
+
+        .layer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .layer-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .layer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .layer-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .layer-subtitle {
+            font-size: 14px;
+            color: #8c8c8c;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .metric-card {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .metric-name {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .metric-trend {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .trend-up { color: #cf1322; }
+        .trend-down { color: #3f8600; }
+
+        /* 知识库表格 */
+        .knowledge-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .indicators-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .indicators-table th,
+        .indicators-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .indicators-table th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .axis-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-rates { background: #e6f7ff; color: #1890ff; }
+        .tag-liquidity { background: #f9f0ff; color: #722ed1; }
+        .tag-fx { background: #fff7e6; color: #fa8c16; }
+        .tag-commodities { background: #fff1f0; color: #f5222d; }
+        .tag-risk { background: #fffbe6; color: #faad14; }
+        .tag-structure { background: #f6ffed; color: #52c41a; }
+
+        /* 模态框 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close-btn {
+            float: right;
+            cursor: pointer;
+            font-size: 20px;
+            border: none;
+            background: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>宏观联动雷达 (Macro-Linkage Radar)</h1>
+                <p>基于六维约束模型的金融市场全景监控系统 —— 机构级修正版</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="method-trigger" onclick="toggleMethodDrawer()" title="Phase Definition & Usage Guide" style="position: static; width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.05); color: #666; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid #d9d9d9;">
+                    i
+                </div>
+                <a href="市场配置.html" style="text-decoration: none; color: #333; font-size: 20px; padding: 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);" title="系统配置">
+                    ⚙️
+                </a>
+            </div>
+        </div>
+
+        <!-- Playback Control -->
+        <div class="playback-control">
+            <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+            <div class="slider-container">
+                <input type="range" id="timeSlider" min="0" max="0" value="0" step="1" oninput="manualSlide(this.value)">
+                <div class="phase-strip" id="phaseStrip">
+                    <!-- JS Generated -->
+                </div>
+                <div class="slider-labels">
+                    <span id="labelStart">2023-10</span>
+                    <span id="labelEnd">Now</span>
+                </div>
+            </div>
+            <div class="time-display">
+                <div class="time-date" id="displayDate">--</div>
+                <div class="time-phase" id="displayPhase">--</div>
+                <button onclick="toggleMethodDrawer()" style="margin-top:4px; font-size:11px; color:#1890ff; border:none; background:none; cursor:pointer; text-decoration:underline;">查看阶段特征</button>
+            </div>
+        </div>
+
+        <!-- Layer 1: Core Radar -->
+        <div class="radar-container">
+            <div>
+                <div class="section-title">
+                    <span>核心雷达：六大市场约束</span>
+                    <span style="font-size: 14px; font-weight: normal; color: #666;">评分范围：-2 (极度紧缩/风险) ~ +2 (极度宽松/安全)</span>
+                </div>
+                <!-- 🔧 微调 1：主雷达状态标签 -->
+                <div class="radar-status-bar">
+                    <div class="status-group">
+                        <div class="status-item">
+                            <span class="status-label">当前状态</span>
+                            <span class="status-value status-neutral" id="statusLabel">中性偏松 (Neutral+)</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">变化方向</span>
+                            <span class="status-value status-improving" id="statusDir">边际改善 ↑</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">持续时间</span>
+                            <span class="status-value">已持续 12 天</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 🔧 微调 2：风险姿态建议 (非交易) -->
+                    <div class="risk-stance-bar">
+                        <div style="font-weight: bold; color: #faad14; margin-right: 12px;">🛡️ 环境许可度</div>
+                        <div class="status-item">
+                            <span class="status-label">风险容忍度</span>
+                            <span class="status-value" style="color: #faad14;" id="riskTol">中 (Medium)</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">仓位上限建议</span>
+                            <span class="status-value" style="color: #333;" id="riskCap">50%</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="radarChart"></div>
+            </div>
+            <div class="radar-legend">
+                <div class="legend-item">
+                    <div class="legend-title">① 利率 / 资金成本 (Rates)</div>
+                    <div class="legend-desc">回答：资金贵不贵？(价格层)<br>核心：Shibor, DR007, 国债收益率<br><span style="color:#999;font-size:12px;">规则：只看价格，不看数量</span></div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-title">② 流动性 / 货币条件 (Liquidity)</div>
+                    <div class="legend-desc">回答：资金松不松？(数量层)<br>核心：M2, 社融, OMO净投放<br><span style="color:#999;font-size:12px;">规则：只看供给扩张，不看价格</span></div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-title">③ 外汇 / 跨境资金 (FX)</div>
+                    <div class="legend-desc">回答：钱能不能进来？<br>核心：USD/CNY, DXY<br><span style="color:#999;font-size:12px;">规则：汇率阀门与输入型压力</span></div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-title">④ 通胀 / 成本压力 (Inflation)</div>
+                    <div class="legend-desc">回答：实体压力在不在？<br>核心：原油, 铜铝 (实体成本)<br><span style="color:#999;font-size:12px;">规则：黄金仅作交叉参考，不主导</span></div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-title">⑤ 风险定价 / 波动 (Risk)</div>
+                    <div class="legend-desc">回答：市场怕不怕？<br>核心：VIX, PCR, 信用利差<br><span style="color:#999;font-size:12px;">规则：PCR作为独立反向指标</span></div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-title">⑥ 市场结构 / 广度 (Structure)</div>
+                    <div class="legend-desc">回答：行情健康吗？<br>核心：涨跌比, 集中度, 投机热度<br><span style="color:#999;font-size:12px;">规则：关注赚钱效应的扩散度</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layer 1.5: Sub-Radars Panorama -->
+        <div class="section-title">
+            <span>子雷达全景：结构性证据</span>
+            <span style="font-size: 14px; font-weight: normal; color: #666;">用于解释主雷达得分的内部结构</span>
+        </div>
+        <div class="sub-radars-grid" id="subRadarsGrid">
+            <!-- JS Generated 6 Cards -->
+        </div>
+
+        <!-- Layer 2 & 3: Behavior & Results -->
+        <div class="layer-grid">
+            <!-- Behavior Layer -->
+            <div class="layer-card">
+                <div class="layer-header">
+                    <div class="layer-title">行为观察层 (Behavior)</div>
+                    <div class="layer-subtitle">趋势强化证据</div>
+                </div>
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <div class="metric-name">北向资金 (Northbound)</div>
+                        <div class="metric-value" style="color: #cf1322;" id="metricNB">+45.2 亿</div>
+                        <div class="metric-trend trend-up">连续3日净流入</div>
+                        <div class="consistency-tag tag-match">✔ 与 FX / Risk 一致</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-name">融资余额 (Margin)</div>
+                        <div class="metric-value" id="metricMar">1.45 万亿</div>
+                        <div class="metric-trend trend-up">环比 +0.5%</div>
+                        <div class="consistency-tag tag-mismatch">⚠ 与 Structure 略背离</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-name">主力资金 (Main Force)</div>
+                        <div class="metric-value" style="color: #3f8600;" id="metricMF">-12.5 亿</div>
+                        <div class="metric-trend trend-down">净流出</div>
+                        <div class="consistency-tag tag-match">✔ 与 Rates / Liquidity 一致</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Layer -->
+            <div class="layer-card">
+                <div class="layer-header">
+                    <div class="layer-title">验证/结果层 (Result)</div>
+                    <div class="layer-subtitle">行情最终表现</div>
+                </div>
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <div class="metric-name">上证指数</div>
+                        <div class="metric-value" style="color: #cf1322;" id="metricSH">3,050.23</div>
+                        <div class="metric-trend trend-up">+0.85%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-name">全A PE (TTM)</div>
+                        <div class="metric-value" id="metricPE">16.8</div>
+                        <div class="metric-trend">分位点: 45%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-name">恒生指数</div>
+                        <div class="metric-value" style="color: #cf1322;">17,800.50</div>
+                        <div class="metric-trend trend-up">+1.20%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Knowledge Base -->
+        <div class="knowledge-section">
+            <div class="section-title">指标映射体系 (Mapping System)</div>
+            <table class="indicators-table">
+                <thead>
+                    <tr>
+                        <th>所属维度</th>
+                        <th>核心指标</th>
+                        <th>数据源 (Tushare)</th>
+                        <th>逻辑含义</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="indicatorsTableBody">
+                    <!-- JS generated -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <h2 id="modalTitle" style="margin-bottom: 16px;"></h2>
+            <div id="modalBody" style="line-height: 1.8; color: #666;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ECharts Init
+        const chart = echarts.init(document.getElementById('radarChart'));
+        const option = {
+            tooltip: {
+                trigger: 'axis'
+            },
+            radar: {
+                indicator: [
+                    { name: '利率/资金成本\n(Rates)', max: 2, min: -2 },
+                    { name: '流动性/货币\n(Liquidity)', max: 2, min: -2 },
+                    { name: '外汇/跨境\n(FX)', max: 2, min: -2 },
+                    { name: '通胀/成本压力\n(Inflation)', max: 2, min: -2 },
+                    { name: '风险定价\n(Risk Pricing)', max: 2, min: -2 },
+                    { name: '市场结构/广度\n(Structure)', max: 2, min: -2 }
+                ],
+                splitNumber: 4,
+                axisName: {
+                    color: '#666',
+                    fontSize: 14,
+                    fontWeight: 'bold',
+                    padding: [3, 5]
+                },
+                splitArea: {
+                    areaStyle: {
+                        color: ['#fff', '#f5f5f5']
+                    }
+                }
+            },
+            series: [{
+                name: '市场环境评分',
+                type: 'radar',
+                data: [
+                    {
+                        value: [1.2, 0.5, -0.8, 1.5, -0.5, 0.2],
+                        name: '当前状态',
+                        itemStyle: { color: '#1890ff' },
+                        areaStyle: { opacity: 0.3 }
+                    }
+                ]
+            }]
+        };
+        // Methodology Drawer Toggle
+        function toggleMethodDrawer() {
+            document.body.classList.toggle('drawer-open');
+        }
+
+        chart.setOption(option);
+        const subCharts = [];
+        window.onresize = () => { 
+            chart.resize(); 
+            subCharts.forEach(c => c.resize());
+        };
+
+        // --- History Playback Logic ---
+        const PHASE_DEFINITIONS = {
+            1: { name: 'P1: 政策底/恐慌', color: '#ff4d4f', desc: 'Risk差/Structure差/Behavior背离' },
+            2: { name: 'P2: 流动性修复', color: '#faad14', desc: 'Rates改善/Risk中性/Structure不稳' },
+            3: { name: 'P3: 结构分化', color: '#1890ff', desc: 'Risk中/Liquidity松/Structure抱团' },
+            4: { name: 'P4: 扩散上行', color: '#52c41a', desc: 'Risk好/Credit好/Structure广度高' }
+        };
+
+        const historyData = [
+            // P1 Sequence
+            {
+                date: '2023-10-15', phaseId: 1,
+                mainRadar: [-1.8, -1.5, -1.5, 0.5, -1.9, -1.8],
+                subRadar: { 'Rates': [85, 80, 20, 30, 80, 20], 'Liquidity': [15, 10, 20, 10, 15, 20], 'FX': [95, 90, 95, 10, 20], 'Inflation': [30, 20, 20, 20, 30, 80], 'Risk': [90, 85, 20, 30, 85, 80], 'Structure': [15, 10, 95, 15, 20, 10] },
+                status: { label: '极度紧缩 (Crisis)', color: 'status-improving', dir: '触底' }, riskStance: { tol: '低 (Low)', cap: '20%' }, behavior: { nb: '-65.5 亿', mar: '1.35 万亿', mf: '-450 亿' }, result: { sh: '2,910.50', pe: '15.5' }
+            },
+            {
+                date: '2023-10-25', phaseId: 1,
+                mainRadar: [-1.5, -1.2, -1.5, 0.5, -1.5, -1.5],
+                subRadar: { 'Rates': [80, 75, 25, 30, 80, 25], 'Liquidity': [20, 15, 30, 15, 20, 30], 'FX': [90, 80, 90, 15, 25], 'Inflation': [30, 25, 25, 25, 35, 75], 'Risk': [80, 75, 25, 35, 80, 75], 'Structure': [20, 15, 90, 20, 30, 15] },
+                status: { label: '底部震荡', color: 'status-neutral', dir: '企稳' }, riskStance: { tol: '低 (Low)', cap: '25%' }, behavior: { nb: '-20.5 亿', mar: '1.36 万亿', mf: '-280 亿' }, result: { sh: '2,935.20', pe: '15.6' }
+            },
+            // P2 Sequence
+            {
+                date: '2023-11-05', phaseId: 2,
+                mainRadar: [0.5, 1.2, -0.8, 0.8, -0.5, -0.8],
+                subRadar: { 'Rates': [50, 45, 50, 60, 60, 35], 'Liquidity': [60, 55, 50, 70, 60, 50], 'FX': [70, 60, 80, 30, 40], 'Inflation': [50, 40, 35, 35, 40, 65], 'Risk': [50, 40, 40, 45, 50, 50], 'Structure': [40, 35, 80, 30, 40, 25] },
+                status: { label: '流动性注入', color: 'status-improving', dir: '反弹' }, riskStance: { tol: '中 (Med)', cap: '40%' }, behavior: { nb: '+85.2 亿', mar: '1.39 万亿', mf: '-50 亿' }, result: { sh: '3,020.15', pe: '16.1' }
+            },
+            {
+                date: '2023-11-20', phaseId: 2,
+                mainRadar: [0.8, 1.5, -0.5, 0.8, -0.2, -0.5],
+                subRadar: { 'Rates': [40, 35, 60, 70, 50, 40], 'Liquidity': [70, 65, 60, 80, 70, 60], 'FX': [60, 50, 70, 40, 50], 'Inflation': [60, 50, 45, 40, 40, 60], 'Risk': [40, 30, 50, 40, 40, 40], 'Structure': [60, 55, 70, 40, 50, 30] },
+                status: { label: '强力反弹', color: 'status-improving', dir: '向上' }, riskStance: { tol: '高 (High)', cap: '65%' }, behavior: { nb: '+120.5 亿', mar: '1.42 万亿', mf: '+55 亿' }, result: { sh: '3,080.12', pe: '16.5' }
+            },
+            // P3 Sequence
+            {
+                date: '2023-12-05', phaseId: 3,
+                mainRadar: [1.2, 0.5, -0.8, 1.5, -0.5, 0.2],
+                subRadar: { 'Rates': [60, 55, 70, 80, 40, 30], 'Liquidity': [40, 30, 70, 80, 50, 60], 'FX': [70, 40, 80, 30, 75], 'Inflation': [80, 60, 40, 45, 42, 70], 'Risk': [30, 20, 60, 50, 40, 35], 'Structure': [75, 70, 80, 50, 60, 40] },
+                status: { label: '中性偏松 (Neutral+)', color: 'status-neutral', dir: '分化' }, riskStance: { tol: '中 (Med)', cap: '50%' }, behavior: { nb: '+45.2 亿', mar: '1.45 万亿', mf: '-12.5 亿' }, result: { sh: '3,050.23', pe: '16.8' }
+            },
+            {
+                date: '2023-12-15', phaseId: 3,
+                mainRadar: [1.1, 0.4, -0.9, 1.4, -0.4, 0.3],
+                subRadar: { 'Rates': [65, 60, 75, 80, 35, 30], 'Liquidity': [35, 25, 75, 75, 45, 65], 'FX': [75, 45, 85, 25, 80], 'Inflation': [85, 65, 45, 50, 45, 75], 'Risk': [35, 25, 65, 55, 45, 40], 'Structure': [80, 75, 85, 55, 65, 45] },
+                status: { label: '结构加剧', color: 'status-neutral', dir: '整固' }, riskStance: { tol: '中 (Med)', cap: '50%' }, behavior: { nb: '-10.5 亿', mar: '1.46 万亿', mf: '-120 亿' }, result: { sh: '3,035.80', pe: '16.7' }
+            }
+        ];
+
+        let playInterval;
+        let isPlaying = false;
+
+        function renderPhaseStrip() {
+            const strip = document.getElementById('phaseStrip');
+            strip.innerHTML = '';
+            const total = historyData.length;
+            
+            historyData.forEach((d, i) => {
+                const seg = document.createElement('div');
+                seg.className = 'phase-segment';
+                seg.style.width = (100 / total) + '%';
+                seg.style.backgroundColor = PHASE_DEFINITIONS[d.phaseId].color;
+                seg.title = `${d.date} | ${PHASE_DEFINITIONS[d.phaseId].name}`;
+                seg.onclick = () => manualSlide(i);
+                strip.appendChild(seg);
+            });
+            
+            // Labels
+            document.getElementById('labelStart').innerText = historyData[0].date;
+            document.getElementById('labelEnd').innerText = historyData[total-1].date;
+            document.getElementById('timeSlider').max = total - 1;
+        }
+
+        function updateDashboard(index) {
+            const data = historyData[index];
+            const phase = PHASE_DEFINITIONS[data.phaseId];
+            
+            // 1. Update Controls
+            document.getElementById('timeSlider').value = index;
+            document.getElementById('displayDate').innerText = data.date;
+            document.getElementById('displayPhase').innerText = phase.name;
+            document.getElementById('displayPhase').style.color = phase.color;
+            document.getElementById('displayPhase').style.fontWeight = 'bold';
+
+            // Highlight Strip
+            const segments = document.querySelectorAll('.phase-segment');
+            segments.forEach((s, i) => {
+                s.style.opacity = i === index ? '1' : '0.4';
+                s.style.transform = i === index ? 'scaleY(1.5)' : 'none';
+            });
+
+            // 2. Update Status Text
+            document.getElementById('statusLabel').innerText = data.status.label;
+            document.getElementById('statusDir').innerText = data.status.dir;
+            document.getElementById('riskTol').innerText = data.riskStance.tol;
+            document.getElementById('riskCap').innerText = data.riskStance.cap;
+            
+            document.getElementById('metricNB').innerText = data.behavior.nb;
+            document.getElementById('metricMar').innerText = data.behavior.mar;
+            document.getElementById('metricMF').innerText = data.behavior.mf;
+            document.getElementById('metricSH').innerText = data.result.sh;
+            document.getElementById('metricPE').innerText = data.result.pe;
+
+            // 3. Update Main Radar
+            const radarOption = chart.getOption();
+            radarOption.series[0].data[0].value = data.mainRadar;
+            
+            // Ghost Trace
+            if (index > 0) {
+                const prevData = historyData[index - 1].mainRadar;
+                if (radarOption.series[0].data.length < 2) {
+                    radarOption.series[0].data.push({
+                        value: prevData,
+                        name: '上期状态',
+                        itemStyle: { color: '#999' },
+                        lineStyle: { type: 'dashed', opacity: 0.5 },
+                        areaStyle: { opacity: 0 },
+                        symbol: 'none'
+                    });
+                } else {
+                    radarOption.series[0].data[1].value = prevData;
+                }
+            } else {
+                 if (radarOption.series[0].data.length > 1) {
+                    radarOption.series[0].data.pop();
+                 }
+            }
+            chart.setOption(radarOption);
+
+            // 4. Update Sub Radars
+            Object.keys(data.subRadar).forEach(key => {
+                if (subRadarConfig[key]) {
+                    subRadarConfig[key].data = data.subRadar[key];
+                }
+            });
+            initSubRadars();
+        }
+        
+        function showPhaseInfo() {
+            const idx = parseInt(document.getElementById('timeSlider').value);
+            const phaseId = historyData[idx].phaseId;
+            const p = PHASE_DEFINITIONS[phaseId];
+            
+            document.getElementById('modalTitle').innerText = p.name;
+            document.getElementById('modalBody').innerHTML = `
+                <div style="padding: 12px; background: ${p.color}22; border-radius: 8px; color: ${p.color}; font-weight: bold; margin-bottom: 16px;">
+                    当前阶段特征：${p.desc}
+                </div>
+                <h3>常见交易陷阱</h3>
+                <ul>
+                    <li>不要在 P1 (恐慌期) 盲目抄底，需等待右侧信号。</li>
+                    <li>P2 (反弹期) 容易踏空，应关注流动性敏感资产。</li>
+                    <li>P3 (分化期) 切忌追涨杀跌，需聚焦核心主线。</li>
+                    <li>P4 (扩散期) 警惕情绪过热，注意止盈。</li>
+                </ul>
+            `;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        // --- Methodology Drawer Logic ---
+        function toggleMethodDrawer() {
+            const overlay = document.getElementById('drawerOverlay');
+            const panel = document.getElementById('drawerPanel');
+            const isActive = overlay.classList.contains('active');
+            
+            if (isActive) {
+                overlay.classList.remove('active');
+                panel.classList.remove('active');
+            } else {
+                overlay.classList.add('active');
+                panel.classList.add('active');
+                
+                highlightCurrentPhaseInDrawer();
+            }
+        }
+
+        function highlightCurrentPhaseInDrawer() {
+            document.querySelectorAll('.phase-card').forEach(c => c.classList.remove('highlight'));
+            
+            const idx = parseInt(document.getElementById('timeSlider').value);
+            if (!isNaN(idx) && historyData[idx]) {
+                const currentData = historyData[idx];
+                const phaseId = currentData.phaseId;
+                const cardId = 'card-p' + phaseId;
+                const card = document.getElementById(cardId);
+                
+                if (card) {
+                    card.classList.add('highlight');
+                    setTimeout(() => {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 300);
+                }
+            }
+        }
+
+        // Init moved to bottom to ensure config is loaded
+
+        function togglePlay() {
+            const btn = document.getElementById('playBtn');
+            if (isPlaying) {
+                clearInterval(playInterval);
+                btn.innerText = '▶';
+                btn.classList.remove('paused');
+                isPlaying = false;
+            } else {
+                let curr = parseInt(document.getElementById('timeSlider').value);
+                if (curr >= historyData.length - 1) curr = -1;
+                
+                playInterval = setInterval(() => {
+                    curr++;
+                    if (curr >= historyData.length) {
+                        curr = 0; 
+                    }
+                    updateDashboard(curr);
+                }, 2000); 
+                
+                btn.innerText = '⏸';
+                btn.classList.add('paused');
+                isPlaying = true;
+            }
+        }
+
+        function manualSlide(val) {
+            if (isPlaying) togglePlay(); 
+            updateDashboard(parseInt(val));
+        }
+
+        // --- Sub Radar Logic ---
+        
+        // Configuration for 6 Sub-Radars
+        const subRadarConfig = {
+            'Rates': {
+                title: 'Rates · 利率结构雷达',
+                indicators: [
+                    { name: 'Shibor O/N 偏离', max: 100 },
+                    { name: 'DR007 偏离', max: 100 },
+                    { name: '1Y 国债方向', max: 100 },
+                    { name: '10Y 国债方向', max: 100 },
+                    { name: '期限利差 (10Y-1Y)', max: 100 },
+                    { name: '中美利差方向', max: 100 }
+                ],
+                data: [60, 55, 70, 80, 40, 30], // Example Data
+                metrics: [
+                    { label: 'DR007', val: '1.85%', color: '#3f8600' },
+                    { label: '10Y 国债', val: '2.68%', color: '#cf1322' },
+                    { label: '期限利差', val: '+83bp', color: '#333' }
+                ]
+            },
+            'Liquidity': {
+                title: 'Liquidity · 货币供给结构',
+                indicators: [
+                    { name: 'M2 同比趋势', max: 100 },
+                    { name: '社融同比趋势', max: 100 },
+                    { name: '社融结构(实/虚)', max: 100 },
+                    { name: 'OMO 净投放', max: 100 },
+                    { name: 'MLF/PSL 方向', max: 100 },
+                    { name: '存单存量', max: 100 }
+                ],
+                data: [40, 30, 70, 80, 50, 60],
+                metrics: [
+                    { label: 'M2 增速', val: '10.3%', color: '#333' },
+                    { label: '社融增量', val: '2.45万亿', color: '#333' },
+                    { label: 'OMO 本周', val: '+1800亿', color: '#cf1322' }
+                ]
+            },
+            'FX': {
+                title: 'FX · 汇率压力结构',
+                indicators: [
+                    { name: 'USD/CNY 趋势', max: 100 },
+                    { name: 'USD/CNY 波动', max: 100 },
+                    { name: 'DXY 美元指数', max: 100 },
+                    { name: '中美利差', max: 100 },
+                    { name: '非美货币共振', max: 100 }
+                ],
+                data: [70, 40, 80, 30, 75],
+                metrics: [
+                    { label: 'USD/CNY', val: '7.15', color: '#cf1322' },
+                    { label: 'DXY', val: '103.4', color: '#cf1322' },
+                    { label: '1Y 波动率', val: '4.2%', color: '#3f8600' }
+                ]
+            },
+            'Inflation': {
+                title: 'Inflation · 成本来源结构',
+                indicators: [
+                    { name: '原油趋势', max: 100 },
+                    { name: '原油波动', max: 100 },
+                    { name: '铜趋势', max: 100 },
+                    { name: '铝趋势', max: 100 },
+                    { name: '工业金属综合', max: 100 },
+                    { name: '黄金 (交叉)', max: 100 }
+                ],
+                data: [80, 60, 40, 45, 42, 70],
+                metrics: [
+                    { label: 'Brent 原油', val: '$85.2', color: '#cf1322' },
+                    { label: 'LME 铜', val: '$8400', color: '#3f8600' },
+                    { label: '黄金', val: '$2030', color: '#cf1322' }
+                ]
+            },
+            'Risk': {
+                title: 'Risk · 风险定价结构',
+                indicators: [
+                    { name: 'VIX 水平', max: 100 },
+                    { name: 'VIX 变化', max: 100 },
+                    { name: 'PCR 水平', max: 100 },
+                    { name: 'PCR 偏离', max: 100 },
+                    { name: '信用利差', max: 100 },
+                    { name: '利差变化', max: 100 }
+                ],
+                data: [30, 20, 60, 50, 40, 35],
+                metrics: [
+                    { label: 'VIX', val: '13.5', color: '#3f8600' },
+                    { label: 'PCR', val: '0.85', color: '#333' },
+                    { label: 'AA+ 利差', val: '65bp', color: '#333' }
+                ]
+            },
+            'Structure': {
+                title: 'Structure · 市场广度雷达',
+                // 🔧 微调 2：结构扩散指数
+                extraHeader: '<div style="margin-bottom:8px; font-weight:bold; color:#1890ff; font-size:13px; background:#e6f7ff; padding:4px 8px; border-radius:4px; display:inline-block;">结构扩散指数：0.62 (中性偏弱)</div>',
+                indicators: [
+                    { name: '涨跌家数比', max: 100 },
+                    { name: '上涨占比', max: 100 },
+                    { name: '成交集中度', max: 100 },
+                    { name: '行业扩散度', max: 100 },
+                    { name: '连板高度(A)', max: 100 },
+                    { name: '风格一致性', max: 100 }
+                ],
+                data: [75, 70, 80, 50, 60, 40],
+                metrics: [
+                    { label: '涨跌比', val: '2.5:1', color: '#cf1322' },
+                    { label: 'Top10% 成交', val: '42%', color: '#cf1322' },
+                    { label: '连板高度', val: '5板', color: '#333' }
+                ]
+            }
+        };
+
+        // 🔧 微调 1 (锦上添花)：规则化智能诊断生成器
+        function generateDiagnosis(key, data) {
+            let res = { conc: '', src: '', impl: '', type: 'normal' };
+            const v = (i) => data[i]; 
+            
+            switch(key) {
+                case 'Rates': 
+                    if (v(1) < 40 && v(3) > 60) res = { conc: '短松长紧', src: 'DR007低位 / 国债高位', impl: '流动性充裕但复苏预期强', type: 'normal' };
+                    else if (v(1) > 60) res = { conc: '资金收敛', src: '短端利率上行', impl: '去杠杆压力显现', type: 'risk' };
+                    else res = { conc: '中性平衡', src: '利率曲线平滑', impl: '定价合理', type: 'normal' };
+                    break;
+                case 'Liquidity':
+                    if (v(3) > 60 && v(1) < 40) res = { conc: '宽货币紧信用', src: 'OMO放量 / 社融弱', impl: '资金淤积银行间，实体缺水', type: 'risk' };
+                    else if (v(1) > 60) res = { conc: '信用扩张', src: '社融回暖', impl: '资金加速流入实体', type: 'normal' };
+                    else res = { conc: '供需平衡', src: 'M2社融匹配', impl: '流动性温和', type: 'normal' };
+                    break;
+                case 'FX':
+                    if (v(2) > 70) res = { conc: '外部压力主导', src: 'DXY反弹 / CNY波动低', impl: '输入型风险上升，避险为上', type: 'risk' };
+                    else res = { conc: '汇率压力可控', src: '美元走弱', impl: '外部环境友好', type: 'normal' };
+                    break;
+                case 'Inflation':
+                    if (v(0) > 70 && v(2) < 40) res = { conc: '输入型滞胀', src: '油价高 / 铜价跌', impl: '成本挤压利润，警惕杀估值', type: 'risk' };
+                    else if (v(0) > 60 && v(2) > 60) res = { conc: '通胀再起', src: '商品共振', impl: '经济过热信号', type: 'risk' };
+                    else res = { conc: '通胀温和', src: '价格处于舒适区', impl: '货币政策空间打开', type: 'normal' };
+                    break;
+                case 'Risk':
+                    if (v(0) < 40) res = { conc: '情绪平稳', src: 'VIX低位', impl: '风险偏好回升', type: 'normal' };
+                    else res = { conc: '避险升温', src: 'VIX走高 / 利差走阔', impl: '市场防御心态重', type: 'risk' };
+                    break;
+                case 'Structure':
+                    if (v(0) > 60 && v(2) > 70) res = { conc: '良性分化', src: '上涨多 / 抱团紧', impl: '核心资产牛市，但普涨难', type: 'normal' };
+                    else if (v(0) < 40 && v(2) > 70) res = { conc: '极度分化', src: '普跌 / 权重护盘', impl: '亏钱效应显著，需控仓', type: 'risk' };
+                    else res = { conc: '结构均衡', src: '涨跌比合理', impl: '市场健康度高', type: 'normal' };
+                    break;
+                default:
+                    res = { conc: '暂无数据', src: '--', impl: '--' };
+            }
+            
+            const typeClass = res.type === 'risk' ? 'diag-risk' : 'diag-conclusion';
+            return `
+                <div class="diag-box ${typeClass}">
+                    <div class="diag-row">
+                        <div class="diag-label">结论</div>
+                        <div class="diag-content">${res.conc}</div>
+                    </div>
+                    <div class="diag-row">
+                        <div class="diag-label">来源</div>
+                        <div class="diag-content">${res.src}</div>
+                    </div>
+                    <div class="diag-row">
+                        <div class="diag-label">含义</div>
+                        <div class="diag-content">${res.impl}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Init All 6 Sub-Radars
+        function initSubRadars() {
+            // Dispose existing charts to prevent memory leaks
+            if (subCharts.length > 0) {
+                subCharts.forEach(c => c.dispose());
+                subCharts.length = 0;
+            }
+
+            const container = document.getElementById('subRadarsGrid');
+            if (!container) return; // Prevent error if container not found
+            
+            container.innerHTML = ''; // Clear existing
+
+            Object.keys(subRadarConfig).forEach(key => {
+                const config = subRadarConfig[key];
+                const chartId = `subRadarChart-${key}`;
+                
+                // Generate Dynamic Diagnosis
+                const diagnosisText = generateDiagnosis(key, config.data);
+                
+                // Create Card
+                const card = document.createElement('div');
+                card.className = 'sub-radar-card';
+                
+                // Metrics HTML
+                let metricsHtml = '';
+                config.metrics.forEach(m => {
+                    metricsHtml += `
+                        <div class="mini-metric">
+                            <div style="color: #666;">${m.label}</div>
+                            <div class="mini-val" style="color: ${m.color}">${m.val}</div>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="sub-card-header">
+                        <div class="sub-card-title">${config.title}</div>
+                    </div>
+                    ${config.extraHeader ? config.extraHeader : ''}
+                    <div class="sub-chart-container" id="${chartId}"></div>
+                    ${diagnosisText}
+                    <div class="sub-metrics-mini">
+                        ${metricsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+
+                // Init Chart
+                const chartDom = document.getElementById(chartId);
+                if (chartDom) {
+                    const myChart = echarts.init(chartDom);
+                    const option = {
+                        radar: {
+                            indicator: config.indicators,
+                            shape: 'circle',
+                            splitNumber: 3,
+                            radius: '65%',
+                            center: ['50%', '50%'],
+                            axisName: { color: '#666', fontSize: 10 },
+                            splitArea: { areaStyle: { color: ['#fff', '#f7f9fc'] } }
+                        },
+                        series: [{
+                            type: 'radar',
+                            data: [{
+                                value: config.data,
+                                name: 'Current',
+                                areaStyle: { color: 'rgba(24,144,255, 0.3)' },
+                                lineStyle: { color: '#1890ff' }
+                            }]
+                        }]
+                    };
+                    myChart.setOption(option);
+                    subCharts.push(myChart);
+                }
+            });
+        }
+                            value: config.data,
+                            name: '结构强度',
+                            itemStyle: { color: '#1890ff' },
+                            areaStyle: { opacity: 0.2 },
+                            symbolSize: 4
+                        }]
+                    }]
+                };
+                myChart.setOption(option);
+                subCharts.push(myChart);
+            });
+        }
+
+        // Init
+        renderPhaseStrip();
+        updateDashboard(historyData.length - 1); // Start at latest
+
+        // Indicator Data
+        const indicators = [
+            // 1. Rates
+            { axis: 'Rates', name: 'Shibor O/N, 3M', source: 'shibor', desc: '【价格层】银行间短期资金成本，不含数量含义', type: 'tag-rates' },
+            { axis: 'Rates', name: 'DR007', source: 'shibor', desc: '【价格层】存款类机构质押回购利率', type: 'tag-rates' },
+            { axis: 'Rates', name: '10Y 国债收益率', source: 'us_tycr / cb_daily', desc: '【价格层】无风险利率锚与长端定价', type: 'tag-rates' },
+            
+            // 2. Liquidity
+            { axis: 'Liquidity', name: 'M2 / 社融趋势', source: 'cn_m', desc: '【数量层】广义货币与信用扩张速度', type: 'tag-liquidity' },
+            { axis: 'Liquidity', name: 'OMO 净投放', source: 'cn_omo', desc: '【数量层】央行公开市场操作方向 (净投放/回笼)', type: 'tag-liquidity' },
+            
+            // 3. FX
+            { axis: 'FX', name: 'USD/CNY', source: 'fx_daily', desc: '人民币汇率，影响跨境资金流动', type: 'tag-fx' },
+            { axis: 'FX', name: '美元指数 (DXY)', source: 'fx_daily / index_global', desc: '全球流动性总阀门', type: 'tag-fx' },
+            
+            // 4. Inflation
+            { axis: 'Inflation', name: '原油 (WTI/Brent)', source: 'fut_daily', desc: '核心通胀输入与能源成本', type: 'tag-commodities' },
+            { axis: 'Inflation', name: '铜 / 铝', source: 'fut_daily', desc: '工业周期与实体需求压力', type: 'tag-commodities' },
+            { axis: 'Inflation', name: '黄金 (交叉参考)', source: 'fut_daily', desc: '【辅助】避险属性/实际利率对标 (低权重)', type: 'tag-commodities' },
+
+            // 5. Risk
+            { axis: 'Risk', name: 'VIX / 波动率', source: 'index_global / opt_daily', desc: '市场恐慌指数', type: 'tag-risk' },
+            { axis: 'Risk', name: 'PCR (Put/Call Ratio)', source: 'opt_daily', desc: '独立反向指标：极值暗示反转', type: 'tag-risk' },
+            { axis: 'Risk', name: '信用利差', source: 'cb_daily', desc: '信用债vs国债，反映违约风险溢价', type: 'tag-risk' },
+
+            // 6. Structure
+            { axis: 'Structure', name: '成交集中度 (Top N)', source: 'stock_daily (calc)', desc: '【通用】抱团程度与流动性分布', type: 'tag-structure' },
+            { axis: 'Structure', name: '涨跌家数比 (A/D)', source: 'stock_daily (calc)', desc: '【广度】市场赚钱效应普惠度', type: 'tag-structure' },
+            { axis: 'Structure', name: '连板/打板高度', source: 'limit_list', desc: '【A股特有】游资投机热度 (局部)', type: 'tag-structure' }
+        ];
+
+        // Render Table
+        const tbody = document.getElementById('indicatorsTableBody');
+        indicators.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span class="axis-tag ${item.type}">${item.axis}</span></td>
+                <td><strong>${item.name}</strong></td>
+                <td><code>${item.source}</code></td>
+                <td>${item.desc}</td>
+                <td><button onclick="showDetail('${item.name}')" style="color: #1890ff; border:none; background:none; cursor:pointer;">详情</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // Modal Logic
+        function showDetail(name) {
+            const item = indicators.find(i => i.name === name);
+            document.getElementById('modalTitle').innerText = item.name;
+            document.getElementById('modalBody').innerHTML = `
+                <p><strong>所属维度：</strong>${item.axis}</p>
+                <p><strong>数据来源表：</strong>${item.source}</p>
+                <p><strong>逻辑含义：</strong>${item.desc}</p>
+                <hr style="margin: 16px 0; border: 0; border-top: 1px solid #eee;">
+                <p>此处将展示该指标的详细历史走势图表、阈值设定逻辑以及对雷达评分的具体贡献算法。</p>
+            `;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+    </script>
+    <!-- Methodology Drawer -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMethodDrawer()"></div>
+    <div class="drawer-panel" id="drawerPanel">
+        <div class="drawer-header">
+            <div class="drawer-title">市场阶段（Phase）定义与使用边界</div>
+            <button class="drawer-close" onclick="toggleMethodDrawer()">×</button>
+        </div>
+
+        <!-- 模块一：四个 Phase 的定义 -->
+        <div class="method-section">
+            <div class="method-h3">1. Phase 核心定义</div>
+            <div class="phase-card" id="card-p1">
+                <div class="p-head" style="color: #ff4d4f">P1 | 政策底 / 恐慌 (Capitulation)</div>
+                <div class="p-row"><span class="p-label">核心特征</span><span class="p-val">风险高、结构差、波动大</span></div>
+                <div class="p-row"><span class="p-label">常见现象</span><span class="p-val">政策托底、价格止跌但资金不认同</span></div>
+                <div class="p-row"><span class="p-label">雷达状态</span><span class="p-val">Risk ↓ (高)、Structure ↓ (差)</span></div>
+                <div class="p-row"><span class="p-label">适配策略</span><span class="p-val">防守 / 左侧试探</span></div>
+            </div>
+            <div class="phase-card" id="card-p2">
+                <div class="p-head" style="color: #faad14">P2 | 流动性修复 / 反弹 (Rebound)</div>
+                <div class="p-row"><span class="p-label">核心特征</span><span class="p-val">流动性宽、风险偏好低</span></div>
+                <div class="p-row"><span class="p-label">常见现象</span><span class="p-val">利率下行驱动估值修复，基本面未动</span></div>
+                <div class="p-row"><span class="p-label">雷达状态</span><span class="p-val">Liquidity ↑ (松)、Structure - (平)</span></div>
+                <div class="p-row"><span class="p-label">适配策略</span><span class="p-val">超跌反弹 / 哑铃型配置</span></div>
+            </div>
+            <div class="phase-card" id="card-p3">
+                <div class="p-head" style="color: #1890ff">P3 | 结构分化 / 选择性 (Dispersion)</div>
+                <div class="p-row"><span class="p-label">核心特征</span><span class="p-val">总量稳、结构强、抱团紧</span></div>
+                <div class="p-row"><span class="p-label">常见现象</span><span class="p-val">指数震荡，部分高景气板块持续新高</span></div>
+                <div class="p-row"><span class="p-label">雷达状态</span><span class="p-val">Structure ↑ (强)、Risk - (稳)</span></div>
+                <div class="p-row"><span class="p-label">适配策略</span><span class="p-val">精选个股 / 严格纪律</span></div>
+            </div>
+            <div class="phase-card" id="card-p4">
+                <div class="p-head" style="color: #52c41a">P4 | 扩散上行 / 趋势 (Expansion)</div>
+                <div class="p-row"><span class="p-label">核心特征</span><span class="p-val">赚钱效应好、广度高、信用张</span></div>
+                <div class="p-row"><span class="p-label">常见现象</span><span class="p-val">权重搭台题材唱戏，成交量持续放大</span></div>
+                <div class="p-row"><span class="p-label">雷达状态</span><span class="p-val">Risk ↑ (好)、Structure ↑ (广)</span></div>
+                <div class="p-row"><span class="p-label">适配策略</span><span class="p-val">趋势跟随 / 积极仓位</span></div>
+            </div>
+        </div>
+
+        <!-- 模块二：Phase 判定规则 -->
+        <div class="method-section">
+            <div class="method-h3">2. 判定逻辑 (非主观臆测)</div>
+            <p style="font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 12px;">
+                Phase 由 Risk / Liquidity / Structure 三类核心维度在连续 3 日内满足阈值后确认，不因单日波动切换。
+            </p>
+            <div style="background: #f0f5ff; padding: 12px; border-radius: 6px; text-align: center; font-size: 12px; color: #1890ff; border: 1px dashed #adc6ff;">
+                Risk (波动率) + Liquidity (供需) + Structure (广度)<br>
+                ↓ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↑ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; →<br>
+                <strong>⇒ Phase 3 (结构分化)</strong>
+            </div>
+        </div>
+
+        <!-- 模块三：环境许可度对照表 -->
+        <div class="method-section">
+            <div class="method-h3">3. Phase × 环境许可度</div>
+            <table class="perm-table">
+                <thead>
+                    <tr>
+                        <th>Phase</th>
+                        <th>风险容忍</th>
+                        <th>仓位上限</th>
+                        <th>核心原则</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="color:#ff4d4f">P1</td><td>低</td><td>≤25%</td><td>保命优先</td></tr>
+                    <tr><td style="color:#faad14">P2</td><td>中低</td><td>30-50%</td><td>修复试错</td></tr>
+                    <tr><td style="color:#1890ff">P3</td><td>中</td><td>≈50%</td><td>结构纪律</td></tr>
+                    <tr><td style="color:#52c41a">P4</td><td>高</td><td>≥70%</td><td>趋势跟随</td></tr>
+                </tbody>
+            </table>
+            <p style="font-size: 12px; color: #999; margin-top: 8px;">* 注：此为环境许可建议，非操作指令。</p>
+        </div>
+
+        <!-- 模块四：常见误判与陷阱 -->
+        <div class="method-section">
+            <div class="method-h3">4. 常见误判与陷阱 (Risk Warnings)</div>
+            <div class="trap-item">
+                <strong>P1 误判为趋势反转：</strong>
+                <br>价格反弹 ≠ 结构修复，切勿在左侧盲目加杠杆。
+            </div>
+            <div class="trap-item">
+                <strong>P3 误判为全面牛市：</strong>
+                <br>抱团行情 ≠ 普涨行情，买错方向可能满仓踏空。
+            </div>
+            <div class="trap-item">
+                <strong>P4 误判为永远安全：</strong>
+                <br>高景气阶段 ≠ 无风险阶段，往往伴随波动率回归。
+            </div>
+        </div>
+    </div>
+</body>
+</html>

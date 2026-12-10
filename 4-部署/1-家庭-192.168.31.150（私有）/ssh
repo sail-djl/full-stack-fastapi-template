@@ -1,0 +1,144 @@
+# SSH 连接信息
+
+## 基本连接
+ssh root@192.168.31.150
+密码: 123456
+
+## SSH 密钥配置（用于 Jenkins）
+
+### 密钥生成命令
+```bash
+ssh-keygen -t rsa -b 4096 -f ~/.ssh/jenkins_key -N ""
+```
+
+### 密钥信息
+- 私钥文件: `/root/.ssh/jenkins_key`
+- 公钥文件: `/root/.ssh/jenkins_key.pub`
+- 密钥指纹: `SHA256:FOtjV7FgsyFf+iEzeys5VDcNSH6K0gfVXpFLS1y8vPs`
+- 生成时间: 2025-12-09
+- 服务器: sail-HP-Z440-Workstation
+
+### 私钥内容（用于 Jenkins 凭据）
+```
+-----BEGIN OPENSSH PRIVATE KEY-----
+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
+-----END OPENSSH PRIVATE KEY-----
+```
+
+### 公钥内容（已添加到 authorized_keys）
+```
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC5FhlyzlnCF5XF+NN+sDT27Q2tsqIb5YJ+VWJV1QzkM2I7uFRBCKSZDPay3Aqc6yXpo5p0FF7TP9PDQuikA4k9MrTuo+upYcbUwvq75UaDBuixodEkf1QfPMk0byjZ5gEbCRi2meVRoYPTWgZYOeY8adLgjKdPAJyppBRjp/6hzHMqHtIfYD78eMHYVsjiNrE4Ui9MJ0c0qZajeS8diOTN5LRxTJUg4tqVairoqyux4TBVSy1bLQvej+uHHh9LNvdiGhwXES4hq0+CeH18t6aVCXpFOZF800m7hYZO94USKpIVK9d/QirWx2twv4ifOgEKvSBLPhoY+2yYeLJLLN4sVr6bFi92yipOuJVAQfwUh+QFdrLIRXMquIHRP1zIoGgBAF/Op29V4ih1Y7bhuvBWzORZQR9MR0SXvdCglBCOKBhB9Q5bpuZDqr21o8groOUu5g3l9Dfu4W/I+oVHUajOWxNsQ81CTVS7wjbY7za7NJcsX/ANFQVTxViXBagbGkYm5ihCMfKF20L1ZbpsDrwj/rgEZlvyWCEPaQJgXL/57LOwTBgvMDUC01Ciyzs9hZRzEfWhNGD+DBGistUNjZ+i2j6trtEXBcMGTmGElEKAvdrJmjQhEGPIvMDvtZ7WKZjD5Ea0ePkEU93uM5ST03c5QmJ5cp3cg5OBbx0roU05PQ== root@sail-HP-Z440-Workstation
+```
+
+### 配置 authorized_keys（在服务器上执行）
+```bash
+# 将公钥添加到 authorized_keys（如果还没有添加）
+cat ~/.ssh/jenkins_key.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+chmod 700 ~/.ssh
+```
+
+### Jenkins 凭据配置
+- **类型**: SSH Username with private key
+- **范围**: 全局
+- **ID**: `root` (或 `ssh-root-host`)
+- **Username**: `root`
+- **Private Key**: 使用上面的私钥内容（从 `-----BEGIN OPENSSH PRIVATE KEY-----` 到 `-----END OPENSSH PRIVATE KEY-----`）
+- **描述**: SSH to Host (root@192.168.31.150)
+
+### 使用说明
+
+#### 1. 在 Jenkins 中配置凭据
+1. 进入：系统管理 → 凭据管理 → 配置凭据
+2. 选择域：`(全局)`
+3. 点击"添加凭据"
+4. 填写上述凭据信息
+5. 点击"Create"
+
+#### 2. 在构建脚本中使用 SSH
+
+**方式一：使用 sshpass（密码认证）**
+```bash
+sshpass -p "123456" ssh -o StrictHostKeyChecking=no root@192.168.31.150 "命令"
+```
+
+**方式二：使用 SSH 密钥（推荐）**
+```bash
+ssh -i /path/to/key -o StrictHostKeyChecking=no root@192.168.31.150 "命令"
+```
+
+**方式三：在 Pipeline 中使用 sshagent**
+```groovy
+pipeline {
+    agent any
+    
+    stages {
+        stage('部署') {
+            steps {
+                sshagent(['root']) {  // 使用凭据 ID
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no root@192.168.31.150 << 'ENDSSH'
+                            # 你的构建命令
+                        ENDSSH
+                    '''
+                }
+            }
+        }
+    }
+}
+```
+
+### 测试 SSH 连接
+```bash
+# 测试密钥认证
+ssh -i ~/.ssh/jenkins_key -o StrictHostKeyChecking=no root@192.168.31.150 "echo 'SSH 连接成功'"
+
+# 测试密码认证
+sshpass -p "123456" ssh -o StrictHostKeyChecking=no root@192.168.31.150 "echo 'SSH 连接成功'"
+```

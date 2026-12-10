@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>外汇数据管理</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f0f2f5; padding: 20px; color: #333; }
+        .container { max-width: 1920px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #ff7a45 0%, #d4380d 100%); color: white; padding: 20px 30px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+        .tabs-container { background: white; border-radius: 8px; padding: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; }
+        .tabs-header { display: flex; border-bottom: 2px solid #f0f0f0; background: #fafafa; padding: 0 20px; overflow-x: auto; flex-wrap: wrap; }
+        .tab-item { padding: 16px 24px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.3s; white-space: nowrap; font-size: 14px; color: #666; position: relative; }
+        .tab-item:hover { color: #ff7a45; background: rgba(255, 122, 69, 0.05); }
+        .tab-item.active { color: #ff7a45; border-bottom-color: #ff7a45; font-weight: 600; }
+        .tab-content { padding: 24px; display: none; }
+        .tab-content.active { display: block; }
+        .filter-section { background: #fafafa; padding: 16px; border-radius: 6px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .filter-item { display: flex; align-items: center; gap: 8px; }
+        .filter-item label { font-size: 14px; color: #666; white-space: nowrap; }
+        .filter-item input, .filter-item select { padding: 6px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; transition: all 0.3s; }
+        .filter-item input:focus, .filter-item select:focus { outline: none; border-color: #ff7a45; box-shadow: 0 0 0 2px rgba(255, 122, 69, 0.2); }
+        .filter-item input { width: 200px; }
+        .filter-item select { width: 150px; }
+        .btn { padding: 6px 16px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; cursor: pointer; transition: all 0.3s; background: white; color: #333; }
+        .btn:hover { border-color: #ff7a45; color: #ff7a45; }
+        .btn-primary { background: #ff7a45; border-color: #ff7a45; color: white; }
+        .btn-primary:hover { background: #ff9c6e; border-color: #ff9c6e; }
+        .btn-success { background: #52c41a; border-color: #52c41a; color: white; }
+        .btn-success:hover { background: #73d13d; border-color: #73d13d; }
+        .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .table-container { background: white; border-radius: 6px; overflow: hidden; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        thead { background: #fafafa; }
+        th { padding: 12px 16px; text-align: left; font-weight: 600; color: #262626; border-bottom: 1px solid #f0f0f0; white-space: nowrap; }
+        td { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; color: #595959; }
+        tbody tr:hover { background: #fafafa; }
+        tbody tr:last-child td { border-bottom: none; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .positive { color: #f5222d; }
+        .negative { color: #52c41a; }
+        .action-link { color: #ff7a45; cursor: pointer; margin: 0 8px; text-decoration: none; }
+        .action-link:hover { text-decoration: underline; }
+        .pagination { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-top: 1px solid #f0f0f0; background: #fafafa; }
+        .pagination-info { color: #666; font-size: 14px; }
+        .pagination-controls { display: flex; gap: 8px; align-items: center; }
+        .pagination-btn { padding: 4px 12px; border: 1px solid #d9d9d9; border-radius: 4px; background: white; cursor: pointer; font-size: 14px; }
+        .pagination-btn:hover:not(:disabled) { border-color: #ff7a45; color: #ff7a45; }
+        .pagination-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .pagination-input { width: 50px; padding: 4px 8px; border: 1px solid #d9d9d9; border-radius: 4px; text-align: center; }
+        @media (max-width: 768px) {
+            .filter-section { flex-direction: column; align-items: stretch; }
+            .filter-item { width: 100%; }
+            .filter-item input, .filter-item select { width: 100%; }
+            .tabs-header { overflow-x: auto; }
+            .table-wrapper { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💱 外汇数据管理</h1>
+            <p>Tushare Pro 外汇数据管理平台（海外） · 数据同步 · 查询 · 导出</p>
+        </div>
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <div class="tab-item active" onclick="switchTab('fx_obasic')">外汇基础信息</div>
+                <div class="tab-item" onclick="switchTab('fx_daily')">外汇日线行情</div>
+            </div>
+            <div id="tab-fx_obasic" class="tab-content active">
+                <div class="filter-section">
+                    <div class="filter-item"><label>外汇代码：</label><input type="text" placeholder="如：USDCNH.FXCM" id="fx_obasic-ts_code"></div>
+                    <div class="filter-item"><label>交易商：</label><select id="fx_obasic-exchange"><option value="">全部</option><option value="FXCM">FXCM</option></select></div>
+                    <div class="filter-item"><label>分类：</label><select id="fx_obasic-classify"><option value="">全部</option><option value="FX">外汇货币对</option><option value="INDEX">指数</option><option value="COMMODITY">大宗商品</option><option value="METAL">金属</option><option value="BUND">国库债券</option><option value="CRYPTO">加密数字货币</option><option value="FX_BASKET">外汇篮子</option></select></div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('fx_obasic')">查询</button>
+                        <button class="btn" onclick="resetFilter('fx_obasic')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('fx_obasic')">同步数据</button>
+                        <button class="btn" onclick="exportData('fx_obasic')">导出</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>外汇代码</th><th>名称</th><th>分类</th><th>交易商</th><th>最小交易单位</th><th>最大交易单位</th><th>点</th><th>点值</th><th>目标差价</th><th>最小止损距离</th><th>操作</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>USDCNH.FXCM</td><td>美元人民币对</td><td>FX</td><td>FXCM</td><td class="text-right">1.0</td><td class="text-right">10000.0</td><td class="text-right">0.0001</td><td class="text-right">1.0</td><td class="text-right">0.0002</td><td class="text-right">5.0</td><td class="text-center"><a class="action-link" onclick="viewDetail('fx_obasic', 'USDCNH.FXCM')">详情</a></td></tr>
+                                <tr><td>XAUUSD.FXCM</td><td>黄金</td><td>METAL</td><td>FXCM</td><td class="text-right">0.01</td><td class="text-right">100.0</td><td class="text-right">0.01</td><td class="text-right">1.0</td><td class="text-right">0.02</td><td class="text-right">10.0</td><td class="text-center"><a class="action-link" onclick="viewDetail('fx_obasic', 'XAUUSD.FXCM')">详情</a></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination"><div class="pagination-info">共 234 条记录，每页 15 条</div><div class="pagination-controls"><button class="pagination-btn" disabled>上一页</button><span>第</span><input type="number" class="pagination-input" value="1" min="1" max="16"><span>页，共 16 页</span><button class="pagination-btn">下一页</button></div></div>
+                </div>
+            </div>
+            <div id="tab-fx_daily" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item"><label>外汇代码：</label><input type="text" placeholder="如：USDCNH.FXCM" id="fx_daily-ts_code"></div>
+                    <div class="filter-item"><label>交易日期：</label><input type="date" id="fx_daily-trade_date"></div>
+                    <div class="filter-item"><label>开始日期：</label><input type="date" id="fx_daily-start"></div>
+                    <div class="filter-item"><label>结束日期：</label><input type="date" id="fx_daily-end"></div>
+                    <div class="filter-item"><label>交易商：</label><select id="fx_daily-exchange"><option value="">全部</option><option value="FXCM">FXCM</option></select></div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('fx_daily')">查询</button>
+                        <button class="btn" onclick="resetFilter('fx_daily')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('fx_daily')">同步数据</button>
+                        <button class="btn" onclick="exportData('fx_daily')">导出</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>外汇代码</th><th>交易日期(GMT)</th><th>买入开盘价</th><th>买入收盘价</th><th>买入最高价</th><th>买入最低价</th><th>卖出开盘价</th><th>卖出收盘价</th><th>卖出最高价</th><th>卖出最低价</th><th>报价笔数</th><th>交易商</th><th>操作</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>USDCNH.FXCM</td><td>2019-05-24</td><td class="text-right">6.9261</td><td class="text-right">6.9326</td><td class="text-right">6.9342</td><td class="text-right">6.9248</td><td class="text-right">6.9277</td><td class="text-right">6.9330</td><td class="text-right">6.9347</td><td class="text-right">6.9252</td><td class="text-right">18,080</td><td>FXCM</td><td class="text-center"><a class="action-link" onclick="viewDetail('fx_daily', 'USDCNH.FXCM-2019-05-24')">详情</a></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination"><div class="pagination-info">共 45,678 条记录，每页 15 条</div><div class="pagination-controls"><button class="pagination-btn" disabled>上一页</button><span>第</span><input type="number" class="pagination-input" value="1" min="1" max="3046"><span>页，共 3,046 页</span><button class="pagination-btn">下一页</button></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function switchTab(tabKey) { document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active')); document.querySelectorAll('.tab-item').forEach(item => item.classList.remove('active')); document.getElementById('tab-' + tabKey).classList.add('active'); event.target.classList.add('active'); }
+        function queryData(type) { console.log('查询数据:', type); alert('查询功能待实现'); }
+        function resetFilter(type) { document.querySelectorAll(`#tab-${type} input, #tab-${type} select`).forEach(input => { if (input.type === 'text' || input.type === 'date') input.value = ''; else if (input.tagName === 'SELECT') input.selectedIndex = 0; }); }
+        function syncData(type) { console.log('同步数据:', type); if (confirm('确定要同步该类型的数据吗？')) alert('数据同步任务已提交，请稍后查看结果'); }
+        function exportData(type) { console.log('导出数据:', type); alert('导出功能待实现'); }
+        function viewDetail(type, key) { console.log('查看详情:', type, key); alert(`查看 ${type} 类型的数据详情，键值：${key}`); }
+        window.onload = function() { const today = new Date().toISOString().split('T')[0]; document.querySelectorAll('input[type="date"]').forEach(input => { if (!input.value && input.id.includes('date')) input.value = today; }); };
+    </script>
+</body>
+</html>
+

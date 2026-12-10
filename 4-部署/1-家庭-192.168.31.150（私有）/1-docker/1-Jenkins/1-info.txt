@@ -1,0 +1,356 @@
+# Jenkins CI/CD 信息
+
+## 基本信息
+- 应用类型：Jenkins CI/CD
+- 版本：2.516.2 (LTS)
+- 安装方式：Docker容器
+- 服务器IP：192.168.31.150
+- 容器创建日期：2025-09-05（约3个月前）
+- 最后启动：2025-12-06
+
+## 访问信息
+
+### 本地访问
+- 访问地址：http://192.168.31.150:8080
+- HTTP端口：8080
+- Agent端口：50000
+- 协议：HTTP
+
+### 公网访问（通过FRP，如已配置）
+- 访问地址：http://8.138.235.125:8080（如已配置FRP映射）
+- 端口：8080（FRP映射端口）
+
+## 登录信息
+
+### 管理员账户
+- 用户名：sail
+- 全名：Sail
+- 邮箱：jialong158790@qq.com
+- 密码：Aa!123456（如已重置，请更新此信息）
+
+### 初始管理员密码
+- 位置：/var/jenkins_home/secrets/initialAdminPassword（容器内）
+- 获取命令：`docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword`
+
+## Docker容器信息
+
+### 容器配置
+- 容器名称：jenkins
+- 容器ID：10dbca3ef232
+- 镜像：jenkins/jenkins:lts
+- 镜像大小：472MB
+- 重启策略：always（自动启动）
+
+### 端口映射
+- HTTP端口：0.0.0.0:8080->8080/tcp
+- Agent端口：0.0.0.0:50000->50000/tcp
+
+### 数据卷挂载
+- Jenkins数据目录：/var/jenkins_home（容器内）
+- 数据持久化：Docker卷（具体卷名可通过 `docker inspect jenkins` 查看）
+
+## 安装位置
+
+### 容器内路径
+- Jenkins主目录：/var/jenkins_home
+- Jenkins WAR文件：/usr/share/jenkins/jenkins.war
+- 配置文件：/var/jenkins_home/config.xml
+- 用户配置：/var/jenkins_home/users/
+- 工作空间：/var/jenkins_home/workspace/
+- 插件目录：/var/jenkins_home/plugins/
+- 日志目录：/var/jenkins_home/logs/
+- 密钥目录：/var/jenkins_home/secrets/
+
+### 用户配置文件
+- 用户ID：sail
+- 用户目录：/var/jenkins_home/users/sail_16977010583666356374/
+- 用户配置：/var/jenkins_home/users/sail_16977010583666356374/config.xml
+- 用户列表：/var/jenkins_home/users/users.xml
+
+## Docker管理命令
+
+### 容器操作
+```bash
+# 启动Jenkins容器
+docker start jenkins
+
+# 停止Jenkins容器
+docker stop jenkins
+
+# 重启Jenkins容器
+docker restart jenkins
+
+# 查看容器状态
+docker ps | grep jenkins
+docker ps -a | grep jenkins
+
+# 查看容器详细信息
+docker inspect jenkins
+
+# 查看容器日志
+docker logs jenkins
+docker logs -f jenkins  # 实时查看
+docker logs --tail 50 jenkins  # 查看最近50行
+
+# 进入容器
+docker exec -it jenkins bash
+
+# 设置自动启动
+docker update --restart=always jenkins
+```
+
+### 容器资源监控
+```bash
+# 查看容器资源使用
+docker stats jenkins --no-stream
+
+# 查看容器进程
+docker top jenkins
+```
+
+## 服务管理
+
+### 检查服务状态
+```bash
+# 检查容器运行状态
+docker ps | grep jenkins
+
+# 检查端口监听
+sudo ss -tuln | grep 8080
+sudo ss -tuln | grep 50000
+
+# 检查Jenkins是否响应
+curl -I http://localhost:8080
+```
+
+### 启动和停止
+```bash
+# 启动Jenkins
+docker start jenkins
+
+# 停止Jenkins
+docker stop jenkins
+
+# 重启Jenkins
+docker restart jenkins
+```
+
+## 配置管理
+
+### 查看配置
+```bash
+# 查看主配置文件
+docker exec jenkins cat /var/jenkins_home/config.xml
+
+# 查看用户配置
+docker exec jenkins cat /var/jenkins_home/users/users.xml
+
+# 查看特定用户配置
+docker exec jenkins cat /var/jenkins_home/users/sail_16977010583666356374/config.xml
+```
+
+### 备份配置
+```bash
+# 备份Jenkins数据目录（从容器外）
+docker cp jenkins:/var/jenkins_home /backup/jenkins_home_backup_$(date +%Y%m%d)
+
+# 或者备份整个容器
+docker commit jenkins jenkins:backup-$(date +%Y%m%d)
+```
+
+### 恢复配置
+```bash
+# 从备份恢复
+docker cp /backup/jenkins_home_backup jenkins:/var/jenkins_home
+docker restart jenkins
+```
+
+## 密码重置
+
+### 方法一：禁用安全设置（推荐）
+```bash
+# 1. 备份配置文件
+docker exec jenkins cp /var/jenkins_home/config.xml /var/jenkins_home/config.xml.backup
+
+# 2. 禁用安全设置
+docker exec jenkins sed -i 's/<useSecurity>true<\/useSecurity>/<useSecurity>false<\/useSecurity>/g' /var/jenkins_home/config.xml
+
+# 3. 重启Jenkins
+docker restart jenkins
+
+# 4. 访问 http://192.168.31.150:8080，无密码登录后重新设置
+```
+
+### 方法二：查看初始密码
+```bash
+# 获取初始管理员密码
+docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+```
+
+## 插件管理
+
+### 查看已安装插件
+```bash
+# 列出已安装插件
+docker exec jenkins ls /var/jenkins_home/plugins/
+
+# 查看插件列表（通过Jenkins API）
+curl -u sail:密码 http://192.168.31.150:8080/pluginManager/api/json?depth=1
+```
+
+### 安装插件
+- 通过Web界面：Manage Jenkins → Plugins
+- 或手动下载插件JAR文件到 `/var/jenkins_home/plugins/` 目录
+
+## 日志查看
+
+### 查看Jenkins日志
+```bash
+# 查看容器日志
+docker logs jenkins
+docker logs -f jenkins  # 实时查看
+docker logs --tail 100 jenkins  # 查看最近100行
+
+# 查看Jenkins内部日志文件
+docker exec jenkins ls -la /var/jenkins_home/logs/
+docker exec jenkins tail -f /var/jenkins_home/logs/jenkins.log
+```
+
+## FRP端口映射配置（如需要）
+
+### FRP客户端配置
+如果需要通过FRP映射到公网，在 `/usr/local/frp/conf/frpc.toml` 中添加：
+
+```toml
+# Jenkins HTTP端口映射
+[[proxies]]
+name = "jenkins-8080"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 8080
+remotePort = 8080
+
+# Jenkins Agent端口映射（可选）
+[[proxies]]
+name = "jenkins-50000"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 50000
+remotePort = 50000
+```
+
+### FRP管理
+```bash
+# 重启FRP客户端
+sudo systemctl restart frpc
+
+# 查看FRP状态
+sudo systemctl status frpc
+```
+
+## 常用操作
+
+### 创建新用户
+1. 访问：http://192.168.31.150:8080
+2. Manage Jenkins → Manage Users
+3. Create User
+
+### 配置邮件通知
+- 用户邮箱已配置：jialong158790@qq.com
+- 配置位置：Manage Jenkins → Configure System → E-mail Notification
+
+### 创建任务
+1. 访问：http://192.168.31.150:8080
+2. New Item → 选择任务类型
+3. 配置任务参数
+
+### 查看构建历史
+- 访问任务页面查看构建历史
+- 或通过API：`http://192.168.31.150:8080/job/任务名/api/json`
+
+## API访问
+
+### 生成API Token
+1. 登录Jenkins
+2. 点击用户名 → Configure
+3. API Token → Generate
+
+### 使用API
+```bash
+# 使用用户名和API Token访问
+curl -u sail:API_TOKEN http://192.168.31.150:8080/api/json
+
+# 获取任务列表
+curl -u sail:API_TOKEN http://192.168.31.150:8080/api/json?tree=jobs[name,url,color]
+```
+
+## 备份和恢复
+
+### 完整备份
+```bash
+# 备份Jenkins数据目录
+docker exec jenkins tar -czf /tmp/jenkins_backup_$(date +%Y%m%d).tar.gz -C /var/jenkins_home .
+docker cp jenkins:/tmp/jenkins_backup_$(date +%Y%m%d).tar.gz /backup/
+
+# 或者直接备份Docker卷
+docker run --rm -v jenkins_home:/data -v $(pwd):/backup alpine tar czf /backup/jenkins_backup_$(date +%Y%m%d).tar.gz -C /data .
+```
+
+### 恢复备份
+```bash
+# 停止Jenkins
+docker stop jenkins
+
+# 恢复数据
+docker cp /backup/jenkins_backup_YYYYMMDD.tar.gz jenkins:/tmp/
+docker exec jenkins tar -xzf /tmp/jenkins_backup_YYYYMMDD.tar.gz -C /var/jenkins_home
+
+# 启动Jenkins
+docker start jenkins
+```
+
+## 故障排查
+
+### 容器无法启动
+```bash
+# 查看容器日志
+docker logs jenkins
+
+# 检查容器状态
+docker inspect jenkins | grep -A 10 State
+
+# 检查端口占用
+sudo ss -tuln | grep 8080
+```
+
+### 无法访问
+```bash
+# 检查容器是否运行
+docker ps | grep jenkins
+
+# 检查端口监听
+sudo ss -tuln | grep 8080
+
+# 测试本地连接
+curl -I http://localhost:8080
+
+# 检查防火墙
+sudo ufw status
+```
+
+### 密码忘记
+参考"密码重置"章节
+
+## 版本信息
+- Jenkins版本：2.516.2
+- LTS版本：是
+- Java版本：21.0.8+9-LTS（容器内）
+- Jetty版本：12.0.22
+
+## 备注
+- Jenkins运行在Docker容器中
+- 数据持久化在Docker卷中
+- 支持自动重启（restart=always）
+- 已配置中文界面插件
+- 用户邮箱：jialong158790@qq.com
+- 最后更新：2025-12-06

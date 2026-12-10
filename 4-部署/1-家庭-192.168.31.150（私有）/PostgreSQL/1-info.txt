@@ -1,0 +1,242 @@
+# PostgreSQL 数据库信息
+
+## 基本信息
+- 数据库类型：PostgreSQL
+- 版本：14.20 (Ubuntu 14.20-0ubuntu0.22.04.1)
+- 服务器IP：192.168.31.150
+- 安装日期：2025-12-06
+
+## 连接信息
+
+### 本地连接
+- 主机：192.168.31.150 或 localhost
+- 端口：5432
+- 默认数据库：postgres
+- 超级用户：postgres
+- 密码：Pg@2025#S3cure!2024
+
+### 公网连接（通过FRP）
+- 主机：8.138.235.125（阿里云公网IP）
+- 端口：15432（FRP映射端口）
+- 默认数据库：postgres
+- 用户名：postgres
+- 密码：Pg@2025#S3cure!2024
+
+## 安装位置
+
+### 配置文件
+- 主配置文件：/etc/postgresql/14/main/postgresql.conf
+- 认证配置文件：/etc/postgresql/14/main/pg_hba.conf
+- 环境配置文件：/etc/postgresql/14/main/environment
+- 控制配置文件：/etc/postgresql/14/main/pg_ctl.conf
+- 身份映射文件：/etc/postgresql/14/main/pg_ident.conf
+- 配置目录：/etc/postgresql/14/main/conf.d/
+
+### 数据目录
+- 数据目录：/var/lib/postgresql/14/main
+- 日志目录：/var/log/postgresql/
+- 日志文件：/var/log/postgresql/postgresql-14-main.log
+
+### 可执行文件
+- PostgreSQL二进制：/usr/lib/postgresql/14/bin/
+- psql客户端：/usr/lib/postgresql/14/bin/psql
+
+## 配置信息
+
+### 网络配置
+- 监听地址：0.0.0.0（监听所有网络接口）
+- 端口：5432
+- 最大连接数：100（默认）
+
+### 认证配置
+- 本地连接：peer认证（socket连接）
+- 内网连接（192.168.31.0/24）：md5密码认证
+- 公网连接：通过FRP端口映射
+
+### 重要配置项
+```conf
+listen_addresses = '*'          # 监听所有网络接口
+port = 5432                     # 监听端口
+max_connections = 100           # 最大连接数
+shared_buffers = 128MB          # 共享缓冲区
+timezone = 'Asia/Shanghai'      # 时区设置
+```
+
+## 服务管理
+
+### Systemd服务
+- 主服务：postgresql.service
+- 集群服务：postgresql@14-main.service
+- 服务状态检查：sudo systemctl status postgresql@14-main
+- 启动服务：sudo systemctl start postgresql@14-main
+- 停止服务：sudo systemctl stop postgresql@14-main
+- 重启服务：sudo systemctl restart postgresql@14-main
+- 重新加载配置：sudo systemctl reload postgresql@14-main
+- 设置开机自启：sudo systemctl enable postgresql@14-main
+
+### 常用管理命令
+```bash
+# 连接数据库
+sudo -u postgres psql
+# 或
+psql -h 192.168.31.150 -U postgres -d postgres
+
+# 查看版本
+sudo -u postgres psql -c "SELECT version();"
+
+# 查看所有数据库
+sudo -u postgres psql -c "\l"
+
+# 查看用户信息
+sudo -u postgres psql -c "\du"
+
+# 查看配置
+sudo -u postgres psql -c "SHOW config_file;"
+sudo -u postgres psql -c "SHOW data_directory;"
+sudo -u postgres psql -c "SHOW listen_addresses;"
+sudo -u postgres psql -c "SHOW port;"
+```
+
+## FRP端口映射配置
+
+### FRP客户端配置位置
+- 配置文件：/usr/local/frp/conf/frpc.toml
+- 映射名称：postgresql-5432
+- 本地地址：127.0.0.1:5432
+- 远程端口：15432
+- 公网访问：8.138.235.125:15432
+
+### FRP服务端信息
+- 服务端地址：8.138.235.125
+- 服务端端口：7000
+- 认证Token：fb4a42a8587624d693a094b592b56d2d
+- Web管理后台：http://8.138.235.125:7500
+- 管理后台用户名：admin
+- 管理后台密码：admin@2025
+
+### FRP映射配置示例
+```toml
+[[proxies]]
+name = "postgresql-5432"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 5432
+remotePort = 15432
+```
+
+### FRP管理命令
+```bash
+# 查看FRP状态
+sudo systemctl status frpc
+
+# 重启FRP客户端
+sudo systemctl restart frpc
+
+# 查看FRP日志
+journalctl -u frpc -f
+```
+
+## 安全配置
+
+### 防火墙
+- 本地端口：5432（仅内网访问，无需防火墙规则）
+- 公网访问：通过FRP映射到15432端口
+- 阿里云安全组：需要开放15432端口（TCP）
+
+### 用户和权限
+- 默认超级用户：postgres
+- 密码策略：强密码（包含大小写字母、数字、特殊字符）
+- 认证方式：md5（内网），通过FRP（公网）
+
+## 备份和恢复
+
+### 备份命令
+```bash
+# 备份单个数据库
+pg_dump -h 192.168.31.150 -U postgres -d database_name > backup.sql
+
+# 备份所有数据库
+pg_dumpall -h 192.168.31.150 -U postgres > all_databases.sql
+
+# 压缩备份
+pg_dump -h 192.168.31.150 -U postgres -d database_name | gzip > backup.sql.gz
+```
+
+### 恢复命令
+```bash
+# 恢复数据库
+psql -h 192.168.31.150 -U postgres -d database_name < backup.sql
+
+# 从压缩文件恢复
+gunzip -c backup.sql.gz | psql -h 192.168.31.150 -U postgres -d database_name
+```
+
+## 连接工具
+
+### Navicat连接配置
+- 连接名称：PostgreSQL（家庭服务器）
+- 主机：192.168.31.150（内网）或 8.138.235.125（公网）
+- 端口：5432（内网）或 15432（公网）
+- 用户名：postgres
+- 密码：Pg@2025#S3cure!2024
+- 初始数据库：postgres
+
+### 命令行连接
+```bash
+# 内网连接
+psql -h 192.168.31.150 -p 5432 -U postgres -d postgres
+
+# 公网连接（通过FRP）
+psql -h 8.138.235.125 -p 15432 -U postgres -d postgres
+```
+
+## 日志查看
+
+```bash
+# 查看PostgreSQL日志
+sudo tail -f /var/log/postgresql/postgresql-14-main.log
+
+# 查看系统日志中的PostgreSQL信息
+sudo journalctl -u postgresql@14-main -f
+
+# 查看最近50条日志
+sudo journalctl -u postgresql@14-main -n 50 --no-pager
+```
+
+## 常用SQL命令
+
+```sql
+-- 查看版本
+SELECT version();
+
+-- 查看所有数据库
+\l
+
+-- 切换数据库
+\c database_name
+
+-- 查看所有表
+\dt
+
+-- 查看表结构
+\d table_name
+
+-- 查看所有用户
+\du
+
+-- 创建数据库
+CREATE DATABASE database_name;
+
+-- 创建用户
+CREATE USER username WITH PASSWORD 'password';
+
+-- 授予权限
+GRANT ALL PRIVILEGES ON DATABASE database_name TO username;
+```
+
+## 备注
+- PostgreSQL服务正常运行
+- 支持内网和公网访问（通过FRP）
+- 已配置安全密码
+- 监听所有网络接口，允许内网连接
+- 时区设置为Asia/Shanghai

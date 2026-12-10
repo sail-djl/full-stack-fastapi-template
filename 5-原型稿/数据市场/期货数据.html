@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>期货数据管理</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Tab 样式 */
+        .tabs-container {
+            background: white;
+            border-radius: 8px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 2px solid #f0f0f0;
+            background: #fafafa;
+            padding: 0 20px;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .tab-item {
+            padding: 16px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-size: 14px;
+            color: #666;
+            position: relative;
+        }
+
+        .tab-item:hover {
+            color: #1890ff;
+            background: rgba(24, 144, 255, 0.05);
+        }
+
+        .tab-item.active {
+            color: #1890ff;
+            border-bottom-color: #1890ff;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            padding: 24px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 搜索筛选区 */
+        .filter-section {
+            background: #fafafa;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-item input:focus,
+        .filter-item select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .filter-item input {
+            width: 200px;
+        }
+
+        .filter-item select {
+            width: 150px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 6px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #333;
+        }
+
+        .btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .btn-primary {
+            background: #1890ff;
+            border-color: #1890ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #40a9ff;
+            border-color: #40a9ff;
+        }
+
+        .btn-success {
+            background: #52c41a;
+            border-color: #52c41a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #73d13d;
+            border-color: #73d13d;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* 表格样式 */
+        .table-container {
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #fafafa;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #262626;
+            border-bottom: 1px solid #f0f0f0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #595959;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .positive {
+            color: #f5222d;
+        }
+
+        .negative {
+            color: #52c41a;
+        }
+
+        /* 操作列 */
+        .action-link {
+            color: #1890ff;
+            cursor: pointer;
+            margin: 0 8px;
+            text-decoration: none;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pagination-btn {
+            padding: 4px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-input {
+            width: 50px;
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-item {
+                width: 100%;
+            }
+
+            .filter-item input,
+            .filter-item select {
+                width: 100%;
+            }
+
+            .tabs-header {
+                overflow-x: auto;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 期货数据管理</h1>
+            <p>Tushare Pro 期货数据管理平台 · 数据同步 · 查询 · 导出</p>
+        </div>
+
+        <!-- Tab 容器 -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <div class="tab-item active" onclick="switchTab('fut_basic')">期货合约信息</div>
+                <div class="tab-item" onclick="switchTab('trade_cal')">交易日历</div>
+                <div class="tab-item" onclick="switchTab('fut_daily')">日线行情</div>
+                <div class="tab-item" onclick="switchTab('fut_weekly_monthly')">周/月线行情</div>
+            </div>
+
+            <!-- Tab 1: 期货合约信息 -->
+            <div id="tab-fut_basic" class="tab-content active">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>交易所：</label>
+                        <select id="fut_basic-exchange">
+                            <option value="">全部</option>
+                            <option value="CFFEX">中金所</option>
+                            <option value="DCE">大商所</option>
+                            <option value="CZCE">郑商所</option>
+                            <option value="SHFE">上期所</option>
+                            <option value="INE">上海国际能源交易中心</option>
+                            <option value="GFEX">广州期货交易所</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>合约类型：</label>
+                        <select id="fut_basic-fut_type">
+                            <option value="">全部</option>
+                            <option value="1">普通合约</option>
+                            <option value="2">主力与连续合约</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>合约产品代码：</label>
+                        <input type="text" placeholder="如：P、CU、AG" id="fut_basic-fut_code">
+                    </div>
+                    <div class="filter-item">
+                        <label>上市日期：</label>
+                        <input type="date" id="fut_basic-list_date">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('fut_basic')">查询</button>
+                        <button class="btn" onclick="resetFilter('fut_basic')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('fut_basic')">同步数据</button>
+                        <button class="btn" onclick="exportData('fut_basic')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>合约代码</th>
+                                    <th>交易标识</th>
+                                    <th>交易所</th>
+                                    <th>中文简称</th>
+                                    <th>产品代码</th>
+                                    <th>上市日期</th>
+                                    <th>最后交易日期</th>
+                                    <th>交割月份</th>
+                                    <th>交易单位</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>P0805.DCE</td>
+                                    <td>P0805</td>
+                                    <td>DCE</td>
+                                    <td>棕榈油0805</td>
+                                    <td>P</td>
+                                    <td>2007-10-29</td>
+                                    <td>2008-05-16</td>
+                                    <td>200805</td>
+                                    <td>10吨/手</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('fut_basic', 'P0805.DCE')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>CU1811.SHF</td>
+                                    <td>CU1811</td>
+                                    <td>SHFE</td>
+                                    <td>沪铜1811</td>
+                                    <td>CU</td>
+                                    <td>2017-11-15</td>
+                                    <td>2018-11-15</td>
+                                    <td>201811</td>
+                                    <td>5吨/手</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('fut_basic', 'CU1811.SHF')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 12,456 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="623">
+                            <span>页，共 623 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: 交易日历 -->
+            <div id="tab-trade_cal" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>交易所：</label>
+                        <select id="trade_cal-exchange">
+                            <option value="">全部</option>
+                            <option value="SHFE">上期所</option>
+                            <option value="DCE">大商所</option>
+                            <option value="CFFEX">中金所</option>
+                            <option value="CZCE">郑商所</option>
+                            <option value="INE">上海国际能源交易所</option>
+                            <option value="GFEX">广州期货交易所</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>日期：</label>
+                        <input type="date" id="trade_cal-date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="trade_cal-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="trade_cal-end">
+                    </div>
+                    <div class="filter-item">
+                        <label>是否交易：</label>
+                        <select id="trade_cal-is_open">
+                            <option value="">全部</option>
+                            <option value="1">交易</option>
+                            <option value="0">休市</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('trade_cal')">查询</button>
+                        <button class="btn" onclick="resetFilter('trade_cal')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('trade_cal')">同步数据</button>
+                        <button class="btn" onclick="exportData('trade_cal')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>交易所</th>
+                                    <th>日历日期</th>
+                                    <th>是否交易</th>
+                                    <th>上一个交易日</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>DCE</td>
+                                    <td>2018-01-02</td>
+                                    <td class="text-center"><span class="positive">交易</span></td>
+                                    <td>2017-12-29</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('trade_cal', 'DCE-2018-01-02')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>DCE</td>
+                                    <td>2018-01-01</td>
+                                    <td class="text-center"><span class="negative">休市</span></td>
+                                    <td>2017-12-29</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('trade_cal', 'DCE-2018-01-01')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 8,234 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="412">
+                            <span>页，共 412 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: 期货日线行情 -->
+            <div id="tab-fut_daily" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>合约代码：</label>
+                        <input type="text" placeholder="如：CU1811.SHF" id="fut_daily-ts_code">
+                    </div>
+                    <div class="filter-item">
+                        <label>交易所：</label>
+                        <select id="fut_daily-exchange">
+                            <option value="">全部</option>
+                            <option value="SHFE">上期所</option>
+                            <option value="DCE">大商所</option>
+                            <option value="CFFEX">中金所</option>
+                            <option value="CZCE">郑商所</option>
+                            <option value="INE">上海国际能源交易所</option>
+                            <option value="GFEX">广州期货交易所</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="fut_daily-trade_date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="fut_daily-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="fut_daily-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('fut_daily')">查询</button>
+                        <button class="btn" onclick="resetFilter('fut_daily')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('fut_daily')">同步数据</button>
+                        <button class="btn" onclick="exportData('fut_daily')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>合约代码</th>
+                                    <th>交易日期</th>
+                                    <th>开盘价</th>
+                                    <th>最高价</th>
+                                    <th>最低价</th>
+                                    <th>收盘价</th>
+                                    <th>结算价</th>
+                                    <th>涨跌1</th>
+                                    <th>涨跌2</th>
+                                    <th>成交量(手)</th>
+                                    <th>成交金额(万元)</th>
+                                    <th>持仓量(手)</th>
+                                    <th>持仓量变化</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>CU1811.SHF</td>
+                                    <td>2018-11-13</td>
+                                    <td class="text-right">48910.0</td>
+                                    <td class="text-right">49040.0</td>
+                                    <td class="text-right">48700.0</td>
+                                    <td class="text-right">49030.0</td>
+                                    <td class="text-right">48830.0</td>
+                                    <td class="text-right">0.0</td>
+                                    <td class="text-right negative">-200.0</td>
+                                    <td class="text-right">17,270</td>
+                                    <td class="text-right">421,721.70</td>
+                                    <td class="text-right">16,110</td>
+                                    <td class="text-right">0.0</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('fut_daily', 'CU1811.SHF-2018-11-13')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>CU1811.SHF</td>
+                                    <td>2018-11-12</td>
+                                    <td class="text-right">49130.0</td>
+                                    <td class="text-right">49200.0</td>
+                                    <td class="text-right">48860.0</td>
+                                    <td class="text-right">48900.0</td>
+                                    <td class="text-right">49030.0</td>
+                                    <td class="text-right negative">-440.0</td>
+                                    <td class="text-right negative">-310.0</td>
+                                    <td class="text-right">27,710</td>
+                                    <td class="text-right">679,447.85</td>
+                                    <td class="text-right">22,940</td>
+                                    <td class="text-right negative">-440.0</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('fut_daily', 'CU1811.SHF-2018-11-12')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 1,234,567 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="61729">
+                            <span>页，共 61,729 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: 期货周/月线行情 -->
+            <div id="tab-fut_weekly_monthly" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item">
+                        <label>合约代码：</label>
+                        <input type="text" placeholder="如：CU1811.SHF" id="fut_weekly_monthly-ts_code">
+                    </div>
+                    <div class="filter-item">
+                        <label>频率：</label>
+                        <select id="fut_weekly_monthly-freq">
+                            <option value="">全部</option>
+                            <option value="week">周线</option>
+                            <option value="month">月线</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>交易所：</label>
+                        <select id="fut_weekly_monthly-exchange">
+                            <option value="">全部</option>
+                            <option value="SHFE">上期所</option>
+                            <option value="DCE">大商所</option>
+                            <option value="CFFEX">中金所</option>
+                            <option value="CZCE">郑商所</option>
+                            <option value="INE">上海国际能源交易所</option>
+                            <option value="GFEX">广州期货交易所</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>交易日期：</label>
+                        <input type="date" id="fut_weekly_monthly-trade_date">
+                    </div>
+                    <div class="filter-item">
+                        <label>开始日期：</label>
+                        <input type="date" id="fut_weekly_monthly-start">
+                    </div>
+                    <div class="filter-item">
+                        <label>结束日期：</label>
+                        <input type="date" id="fut_weekly_monthly-end">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('fut_weekly_monthly')">查询</button>
+                        <button class="btn" onclick="resetFilter('fut_weekly_monthly')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('fut_weekly_monthly')">同步数据</button>
+                        <button class="btn" onclick="exportData('fut_weekly_monthly')">导出</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>合约代码</th>
+                                    <th>交易日期</th>
+                                    <th>频率</th>
+                                    <th>计算截至日期</th>
+                                    <th>开盘价</th>
+                                    <th>最高价</th>
+                                    <th>最低价</th>
+                                    <th>收盘价</th>
+                                    <th>结算价</th>
+                                    <th>涨跌1</th>
+                                    <th>涨跌2</th>
+                                    <th>成交量(手)</th>
+                                    <th>成交金额(万元)</th>
+                                    <th>持仓量(手)</th>
+                                    <th>持仓量变化</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>CU1811.SHF</td>
+                                    <td>2018-11-09</td>
+                                    <td class="text-center">周线</td>
+                                    <td>2018-11-13</td>
+                                    <td class="text-right">49340.0</td>
+                                    <td class="text-right">49530.0</td>
+                                    <td class="text-right">49120.0</td>
+                                    <td class="text-right">49270.0</td>
+                                    <td class="text-right">49340.0</td>
+                                    <td class="text-right negative">-230.0</td>
+                                    <td class="text-right negative">-160.0</td>
+                                    <td class="text-right">22,530</td>
+                                    <td class="text-right">555,910.15</td>
+                                    <td class="text-right">30,100</td>
+                                    <td class="text-right negative">-230.0</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('fut_weekly_monthly', 'CU1811.SHF-2018-11-09-week')">详情</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>CU1811.SHF</td>
+                                    <td>2018-10-31</td>
+                                    <td class="text-center">月线</td>
+                                    <td>2018-11-13</td>
+                                    <td class="text-right">50020.0</td>
+                                    <td class="text-right">50960.0</td>
+                                    <td class="text-right">48510.0</td>
+                                    <td class="text-right">49030.0</td>
+                                    <td class="text-right">48830.0</td>
+                                    <td class="text-right negative">-970.0</td>
+                                    <td class="text-right negative">-1000.0</td>
+                                    <td class="text-right">149,838</td>
+                                    <td class="text-right">3,784,650.23</td>
+                                    <td class="text-right">168,606</td>
+                                    <td class="text-right negative">-590.0</td>
+                                    <td class="text-center">
+                                        <a class="action-link" onclick="viewDetail('fut_weekly_monthly', 'CU1811.SHF-2018-10-31-month')">详情</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 234,567 条记录，每页 20 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" disabled>上一页</button>
+                            <span>第</span>
+                            <input type="number" class="pagination-input" value="1" min="1" max="11729">
+                            <span>页，共 11,729 页</span>
+                            <button class="pagination-btn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab切换功能
+        function switchTab(tabKey) {
+            // 隐藏所有tab内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 移除所有tab项的active状态
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 显示选中的tab内容
+            document.getElementById('tab-' + tabKey).classList.add('active');
+            
+            // 设置选中的tab项为active
+            event.target.classList.add('active');
+        }
+
+        // 查询数据
+        function queryData(type) {
+            console.log('查询数据:', type);
+            alert('查询功能待实现');
+        }
+
+        // 重置筛选
+        function resetFilter(type) {
+            const inputs = document.querySelectorAll(`#tab-${type} input, #tab-${type} select`);
+            inputs.forEach(input => {
+                if (input.type === 'text' || input.type === 'date' || input.type === 'month') {
+                    input.value = '';
+                } else if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                }
+            });
+        }
+
+        // 同步数据
+        function syncData(type) {
+            console.log('同步数据:', type);
+            if (confirm('确定要同步该类型的数据吗？')) {
+                alert('数据同步任务已提交，请稍后查看结果');
+            }
+        }
+
+        // 导出数据
+        function exportData(type) {
+            console.log('导出数据:', type);
+            alert('导出功能待实现');
+        }
+
+        // 查看详情
+        function viewDetail(type, key) {
+            console.log('查看详情:', type, key);
+            alert(`查看 ${type} 类型的数据详情，键值：${key}`);
+        }
+
+        // 初始化：设置默认日期
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                if (!input.value && input.id.includes('date')) {
+                    input.value = today;
+                }
+            });
+        };
+    </script>
+</body>
+</html>

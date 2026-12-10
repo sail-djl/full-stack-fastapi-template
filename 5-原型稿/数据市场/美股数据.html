@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美股数据管理</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.8/dist/reset.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f0f2f5; padding: 20px; color: #333; }
+        .container { max-width: 1920px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%); color: white; padding: 20px 30px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+        .tabs-container { background: white; border-radius: 8px; padding: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; }
+        .tabs-header { display: flex; border-bottom: 2px solid #f0f0f0; background: #fafafa; padding: 0 20px; overflow-x: auto; flex-wrap: wrap; }
+        .tab-item { padding: 16px 24px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.3s; white-space: nowrap; font-size: 14px; color: #666; position: relative; }
+        .tab-item:hover { color: #1890ff; background: rgba(24, 144, 255, 0.05); }
+        .tab-item.active { color: #1890ff; border-bottom-color: #1890ff; font-weight: 600; }
+        .tab-content { padding: 24px; display: none; }
+        .tab-content.active { display: block; }
+        .filter-section { background: #fafafa; padding: 16px; border-radius: 6px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .filter-item { display: flex; align-items: center; gap: 8px; }
+        .filter-item label { font-size: 14px; color: #666; white-space: nowrap; }
+        .filter-item input, .filter-item select { padding: 6px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; transition: all 0.3s; }
+        .filter-item input:focus, .filter-item select:focus { outline: none; border-color: #1890ff; box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2); }
+        .filter-item input { width: 200px; }
+        .filter-item select { width: 150px; }
+        .btn { padding: 6px 16px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; cursor: pointer; transition: all 0.3s; background: white; color: #333; }
+        .btn:hover { border-color: #1890ff; color: #1890ff; }
+        .btn-primary { background: #1890ff; border-color: #1890ff; color: white; }
+        .btn-primary:hover { background: #40a9ff; border-color: #40a9ff; }
+        .btn-success { background: #52c41a; border-color: #52c41a; color: white; }
+        .btn-success:hover { background: #73d13d; border-color: #73d13d; }
+        .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .table-container { background: white; border-radius: 6px; overflow: hidden; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        thead { background: #fafafa; }
+        th { padding: 12px 16px; text-align: left; font-weight: 600; color: #262626; border-bottom: 1px solid #f0f0f0; white-space: nowrap; }
+        td { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; color: #595959; }
+        tbody tr:hover { background: #fafafa; }
+        tbody tr:last-child td { border-bottom: none; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .positive { color: #f5222d; }
+        .negative { color: #52c41a; }
+        .action-link { color: #1890ff; cursor: pointer; margin: 0 8px; text-decoration: none; }
+        .action-link:hover { text-decoration: underline; }
+        .pagination { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-top: 1px solid #f0f0f0; background: #fafafa; }
+        .pagination-info { color: #666; font-size: 14px; }
+        .pagination-controls { display: flex; gap: 8px; align-items: center; }
+        .pagination-btn { padding: 4px 12px; border: 1px solid #d9d9d9; border-radius: 4px; background: white; cursor: pointer; font-size: 14px; }
+        .pagination-btn:hover:not(:disabled) { border-color: #1890ff; color: #1890ff; }
+        .pagination-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .pagination-input { width: 50px; padding: 4px 8px; border: 1px solid #d9d9d9; border-radius: 4px; text-align: center; }
+        @media (max-width: 768px) {
+            .filter-section { flex-direction: column; align-items: stretch; }
+            .filter-item { width: 100%; }
+            .filter-item input, .filter-item select { width: 100%; }
+            .tabs-header { overflow-x: auto; }
+            .table-wrapper { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇺🇸 美股数据管理</h1>
+            <p>Tushare Pro 美股数据管理平台 · 数据同步 · 查询 · 导出</p>
+        </div>
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <div class="tab-item active" onclick="switchTab('us_basic')">美股列表</div>
+                <div class="tab-item" onclick="switchTab('us_daily')">美股日线行情</div>
+            </div>
+            <div id="tab-us_basic" class="tab-content active">
+                <div class="filter-section">
+                    <div class="filter-item"><label>股票代码：</label><input type="text" placeholder="如：AAPL" id="us_basic-ts_code"></div>
+                    <div class="filter-item"><label>分类：</label><select id="us_basic-classify"><option value="">全部</option><option value="ADR">ADR</option><option value="GDR">GDR</option><option value="EQ">EQ</option></select></div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('us_basic')">查询</button>
+                        <button class="btn" onclick="resetFilter('us_basic')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('us_basic')">同步数据</button>
+                        <button class="btn" onclick="exportData('us_basic')">导出</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>美股代码</th><th>中文名称</th><th>英文名称</th><th>分类</th><th>上市日期</th><th>退市日期</th><th>操作</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>AAPL</td><td>苹果</td><td>Apple Inc.</td><td class="text-center">EQ</td><td>1980-12-12</td><td>-</td><td class="text-center"><a class="action-link" onclick="viewDetail('us_basic', 'AAPL')">详情</a></td></tr>
+                                <tr><td>MSFT</td><td>微软</td><td>Microsoft Corporation</td><td class="text-center">EQ</td><td>1986-03-13</td><td>-</td><td class="text-center"><a class="action-link" onclick="viewDetail('us_basic', 'MSFT')">详情</a></td></tr>
+                                <tr><td>GOOGL</td><td>谷歌</td><td>Alphabet Inc.</td><td class="text-center">EQ</td><td>2004-08-19</td><td>-</td><td class="text-center"><a class="action-link" onclick="viewDetail('us_basic', 'GOOGL')">详情</a></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination"><div class="pagination-info">共 6,000 条记录，每页 15 条</div><div class="pagination-controls"><button class="pagination-btn" disabled>上一页</button><span>第</span><input type="number" class="pagination-input" value="1" min="1" max="400"><span>页，共 400 页</span><button class="pagination-btn">下一页</button></div></div>
+                </div>
+            </div>
+            <div id="tab-us_daily" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-item"><label>股票代码：</label><input type="text" placeholder="如：AAPL" id="us_daily-ts_code"></div>
+                    <div class="filter-item"><label>交易日期：</label><input type="date" id="us_daily-trade_date"></div>
+                    <div class="filter-item"><label>开始日期：</label><input type="date" id="us_daily-start"></div>
+                    <div class="filter-item"><label>结束日期：</label><input type="date" id="us_daily-end"></div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="queryData('us_daily')">查询</button>
+                        <button class="btn" onclick="resetFilter('us_daily')">重置</button>
+                        <button class="btn btn-success" onclick="syncData('us_daily')">同步数据</button>
+                        <button class="btn" onclick="exportData('us_daily')">导出</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>股票代码</th><th>交易日期</th><th>收盘价</th><th>开盘价</th><th>最高价</th><th>最低价</th><th>昨收价</th><th>涨跌额</th><th>涨跌幅</th><th>成交量</th><th>成交额</th><th>平均价</th><th>换手率</th><th>总市值</th><th>PE</th><th>PB</th><th>操作</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>AAPL</td><td>2019-09-04</td><td class="text-right">209.19</td><td class="text-right">208.39</td><td class="text-right">209.48</td><td class="text-right">207.32</td><td class="text-right">205.70</td><td class="text-right positive">+3.49</td><td class="text-right positive">+1.70%</td><td class="text-right">19,216,821</td><td class="text-right">4,008,342,530</td><td class="text-right">208.59</td><td class="text-right">0.45</td><td class="text-right">9,456,789,012,345</td><td class="text-right">28.5</td><td class="text-right">12.3</td><td class="text-center"><a class="action-link" onclick="viewDetail('us_daily', 'AAPL-2019-09-04')">详情</a></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination"><div class="pagination-info">共 1,234,567 条记录，每页 15 条</div><div class="pagination-controls"><button class="pagination-btn" disabled>上一页</button><span>第</span><input type="number" class="pagination-input" value="1" min="1" max="82311"><span>页，共 82,311 页</span><button class="pagination-btn">下一页</button></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function switchTab(tabKey) { document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active')); document.querySelectorAll('.tab-item').forEach(item => item.classList.remove('active')); document.getElementById('tab-' + tabKey).classList.add('active'); event.target.classList.add('active'); }
+        function queryData(type) { console.log('查询数据:', type); alert('查询功能待实现'); }
+        function resetFilter(type) { document.querySelectorAll(`#tab-${type} input, #tab-${type} select`).forEach(input => { if (input.type === 'text' || input.type === 'date') input.value = ''; else if (input.tagName === 'SELECT') input.selectedIndex = 0; }); }
+        function syncData(type) { console.log('同步数据:', type); if (confirm('确定要同步该类型的数据吗？')) alert('数据同步任务已提交，请稍后查看结果'); }
+        function exportData(type) { console.log('导出数据:', type); alert('导出功能待实现'); }
+        function viewDetail(type, key) { console.log('查看详情:', type, key); alert(`查看 ${type} 类型的数据详情，键值：${key}`); }
+        window.onload = function() { const today = new Date().toISOString().split('T')[0]; document.querySelectorAll('input[type="date"]').forEach(input => { if (!input.value && input.id.includes('date')) input.value = today; }); };
+    </script>
+</body>
+</html>
+
